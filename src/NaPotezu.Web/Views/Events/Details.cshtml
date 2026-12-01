@@ -1,0 +1,37 @@
+@model EventModel
+@{
+    ViewData["Title"] = "Detalji događaja";
+}
+
+<h2>@Model.Naziv</h2>
+<p><strong>Igra:</strong> @Model.Igra</p>
+<p><strong>Lokacija:</strong> @Model.Lokacija</p>
+<p><strong>Vrijeme:</strong> @Model.Termin</p>
+<p><strong>Broj igrača:</strong> <span id="player-count">@Model.BrojIgraca / @Model.MaxIgraca</span></p>
+<p>@Model.Opis</p>
+
+@if (TempData["Poruka"] is string poruka)
+{
+    <p class="message" role="status">@poruka</p>
+}
+
+@if (Model.Prijavljen)
+{
+    <p id="participation-status"><strong>Prijavljen si na ovaj događaj.</strong></p>
+    <form asp-action="Leave" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="secondary-button">Odjavi se s događaja</button>
+    </form>
+}
+else if (Model.BrojIgraca < Model.MaxIgraca)
+{
+    <p id="participation-status">Nisi prijavljen na ovaj događaj.</p>
+    <form asp-action="Join" asp-route-id="@Model.Id" method="post">
+        <button type="submit">Prijavi se na događaj</button>
+    </form>
+}
+else
+{
+    <p id="participation-status">Događaj je popunjen. Trenutačno nema slobodnih mjesta.</p>
+}
+
+<p><a asp-action="Index">Natrag na popis događaja</a></p>

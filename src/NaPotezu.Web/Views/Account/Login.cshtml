@@ -1,0 +1,41 @@
+@model LoginModel
+@{
+    ViewData["Title"] = "Prijava";
+}
+
+<div class="login-box">
+    <h2>Prijava korisnika</h2>
+    <p>Prijavi se za pristup aplikaciji.</p>
+
+    <form id="login-form" asp-controller="Account" asp-action="Login" method="post" novalidate>
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
+
+        <label for="email">E-mail:</label>
+        <input asp-for="Email" id="email" type="email" autocomplete="username" />
+        <span asp-validation-for="Email" class="error"></span>
+
+        <label for="password">Lozinka:</label>
+        <input asp-for="Password" id="password" type="password" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="error"></span>
+
+        <label class="show-password">
+            <input id="show-password" type="checkbox" /> Prikaži lozinku
+        </label>
+
+        <button type="submit">Prijavi se</button>
+    </form>
+
+    <div class="demo-info">
+        <p>Podaci za isprobavanje:</p>
+        <p>E-mail: <strong>demo@napotezu.hr</strong><br />Lozinka: <strong>Igra123!</strong></p>
+        <form asp-controller="Account" asp-action="Demo" method="post">
+            <input name="returnUrl" type="hidden" value="@Model.ReturnUrl" />
+            <button type="submit" class="secondary-button">Demo prijava</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/site.js" asp-append-version="true"></script>
+}

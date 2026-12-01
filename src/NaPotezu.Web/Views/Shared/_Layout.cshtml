@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Društvene igre</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <h1>Aplikacija za društvene igre</h1>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <nav>
+                <a asp-controller="Events" asp-action="Index">Događaji</a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="secondary-button">Odjavi se iz aplikacije</button>
+                </form>
+            </nav>
+        }
+    </header>
+
+    <main class="container">
+        @RenderBody()
+    </main>
+
+    <footer>Studentski projekt - 2026.</footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

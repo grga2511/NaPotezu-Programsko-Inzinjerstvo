@@ -1,0 +1,30 @@
+# Visual Studio i korisničke postavke
+.vs/
+*.user
+*.suo
+*.sln.docstates
+.vscode/
+
+# Generirane datoteke
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+*.zip
+*.log
+
+# Lokalne tajne i baze (ne stavljati u repozitorij)
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+*.db
+*.db-shm
+*.db-wal
+*.mdf
+*.ldf
+
+# OS
+.DS_Store
+Thumbs.db
