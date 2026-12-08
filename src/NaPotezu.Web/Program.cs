@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
+using NaPotezu.Web.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +30,18 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization();
 
+builder.Services.AddDbContext<NaPotezuDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Default")
+                      ?? "Data Source=napotezu.db"));
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<NaPotezuDbContext>();
+    db.Database.Migrate();
+    PocetniPodaci.Napuni(db);
+}
 
 if (!app.Environment.IsDevelopment())
 {
