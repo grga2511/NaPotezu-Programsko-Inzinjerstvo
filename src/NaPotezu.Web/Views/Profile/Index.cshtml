@@ -1,0 +1,59 @@
+@model ProfilModel
+@{
+	ViewData["Title"] = "Moj profil";
+}
+
+<div class="page-heading">
+	<p class="eyebrow">Korisnički račun</p>
+	<h1>Moj profil</h1>
+	<p class="muted">Uredi svoje podatke ili odaberi radnju za račun.</p>
+</div>
+
+@if (TempData["PorukaProfila"] is string poruka)
+{
+	<p class="message" role="status">@poruka</p>
+}
+
+<div class="account-grid">
+	<section class="panel">
+		<h2>Osobni podaci</h2>
+		<p class="muted">Ime je vidljivo u aplikaciji. E-mail koristiš za prijavu.</p>
+
+		<form asp-action="Index" method="post">
+			<div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
+
+			<label asp-for="Ime">Ime za prikaz</label>
+			<input asp-for="Ime" autocomplete="name" />
+			<span asp-validation-for="Ime" class="error"></span>
+
+			<label asp-for="Email">E-mail adresa</label>
+			<input asp-for="Email" type="email" autocomplete="email" />
+			<span asp-validation-for="Email" class="error"></span>
+
+			<button type="submit">Spremi promjene</button>
+		</form>
+	</section>
+
+	<aside class="account-actions" aria-label="Radnje računa">
+		<section class="panel">
+			<h2>Sigurnost računa</h2>
+			<p>Postavi novu lozinku uz provjeru trenutačne lozinke.</p>
+			<a class="button" asp-controller="Password" asp-action="Change">
+				Promijeni lozinku
+			</a>
+		</section>
+
+		<section class="panel danger-panel">
+			<h2>Brisanje računa</h2>
+			<p>Trajno ukloni svoje podatke i pristup aplikaciji.</p>
+			<a class="button danger-button"
+			   asp-controller="AccountDeletion" asp-action="Delete">
+				Obriši račun
+			</a>
+		</section>
+	</aside>
+</div>
+
+<p style="margin-top: 20px">
+	<a asp-controller="Events" asp-action="Index">Povratak na događaje</a>
+</p>

@@ -1,39 +1,44 @@
 @model List<EventModel>
 @{
-    ViewData["Title"] = "Događaji";
+	ViewData["Title"] = "Događaji";
 }
 
-<h2>Događaji za igranje</h2>
-<p>Dobro došao, @User.Identity?.Name! Odaberi događaj za više informacija i prijavu.</p>
-
-<div class="table-container">
-    <table>
-        <thead>
-            <tr>
-                <th>Događaj</th>
-                <th>Igra</th>
-                <th>Lokacija</th>
-                <th>Vrijeme</th>
-                <th>Igrači</th>
-                <th>Tvoja prijava</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var dogadaj in Model)
-            {
-                <tr>
-                    <td>@dogadaj.Naziv</td>
-                    <td>@dogadaj.Igra</td>
-                    <td>@dogadaj.Lokacija</td>
-                    <td>@dogadaj.Termin</td>
-                    <td>@dogadaj.BrojIgraca / @dogadaj.MaxIgraca</td>
-                    <td>@(dogadaj.Prijavljen ? "Prijavljen" : "Nisi prijavljen")</td>
-                    <td><a asp-action="Details" asp-route-id="@dogadaj.Id">Odaberi</a></td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<div class="page-heading">
+	<p class="eyebrow">Vrijeme je za druženje</p>
+	<h1>Pronađi svoju sljedeću igru</h1>
+	<p>Dobro došao, @User.Identity?.Name! Odaberi događaj i pogledaj detalje.</p>
 </div>
 
-<p class="note">Ovo su ogledni događaji. Prijave se čuvaju tijekom demo sesije, bez baze podataka.</p>
+<div class="events-grid">
+	@foreach (var dogadaj in Model)
+	{
+		<article class="event-card">
+			@if (dogadaj.Prijavljen)
+			{
+				<span class="badge">Prijavljen</span>
+			}
+			else if (dogadaj.BrojIgraca >= dogadaj.MaxIgraca)
+			{
+				<span class="badge">Popunjeno</span>
+			}
+			else
+			{
+				<span class="badge">Slobodna mjesta</span>
+			}
+
+			<h2>@dogadaj.Naziv</h2>
+			<p class="muted">@dogadaj.Igra</p>
+			<p><strong>Lokacija:</strong> @dogadaj.Lokacija</p>
+			<p><strong>Vrijeme:</strong> @dogadaj.Termin</p>
+			<p><strong>Igrači:</strong> @dogadaj.BrojIgraca / @dogadaj.MaxIgraca</p>
+
+			<a class="button" asp-action="Details" asp-route-id="@dogadaj.Id">
+				Pogledaj događaj
+			</a>
+		</article>
+	}
+</div>
+
+<p class="note">
+	Događaji su ogledni. Prijave na događaje čuvaju se tijekom sesije.
+</p>

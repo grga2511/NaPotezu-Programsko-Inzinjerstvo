@@ -1,0 +1,29 @@
+@model PromjenaLozinkeModel
+@{
+    ViewData["Title"] = "Promjena lozinke";
+}
+
+<div class="login-box">
+    <h2>Promjena lozinke</h2>
+    <p>Nova lozinka mora imati 8 do 128 znakova, barem jedno slovo i jedan broj. Nakon promjene trebaš se ponovno prijaviti.</p>
+
+    <form asp-action="Change" method="post">
+        <div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
+
+        <label asp-for="TrenutnaLozinka">Trenutačna lozinka:</label>
+        <input asp-for="TrenutnaLozinka" autocomplete="current-password" />
+        <span asp-validation-for="TrenutnaLozinka" class="error"></span>
+
+        <label asp-for="NovaLozinka">Nova lozinka:</label>
+        <input asp-for="NovaLozinka" autocomplete="new-password" />
+        <span asp-validation-for="NovaLozinka" class="error"></span>
+
+        <label asp-for="PotvrdaLozinke">Ponovi novu lozinku:</label>
+        <input asp-for="PotvrdaLozinke" autocomplete="new-password" />
+        <span asp-validation-for="PotvrdaLozinke" class="error"></span>
+
+        <button type="submit">Promijeni lozinku</button>
+    </form>
+
+    <p><a asp-controller="Profile" asp-action="Index">Povratak na profil</a></p>
+</div>
