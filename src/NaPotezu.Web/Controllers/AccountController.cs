@@ -3,12 +3,21 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using NaPotezu.Web.Data;
 using NaPotezu.Web.Models;
 
 namespace NaPotezu.Web.Controllers;
 
 public class AccountController : Controller
 {
+    private readonly NaPotezuDbContext _db;
+
+    public AccountController(NaPotezuDbContext db)
+    {
+        _db = db;
+    }
+
     [HttpGet]
     public IActionResult Login(string? returnUrl)
     {
@@ -28,15 +37,17 @@ public class AccountController : Controller
         {
             return View(model);
         }
+        // Zamijenjen test sustav sa podatcima iz baze
+        var email = model.Email.Trim().ToLowerInvariant();
+        var korisnik = await _db.Korisnici.FirstOrDefaultAsync(k => k.Email == email && k.Lozinka == model.Password);
 
-        // Privremeni podaci za demonstraciju. Kasnije ih zamjenjujemo bazom korisnika.
-        if (model.Email.Trim().ToLowerInvariant() != "demo@napotezu.hr" || model.Password != "Igra123!")
+        if (korisnik == null)
         {
             ModelState.AddModelError("", "Podaci nisu ispravni.");
             return View(model);
         }
 
-        await PrijaviDemoKorisnika();
+        await PrijaviKorisnika(korisnik);
         return VratiNaStranicu(model.ReturnUrl);
     }
 
@@ -44,7 +55,8 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Demo(string? returnUrl)
     {
-        await PrijaviDemoKorisnika();
+        var korisnik = await _db.Korisnici.OrderBy(k => k.Id).FirstAsync();
+        await PrijaviKorisnika(korisnik);
         return VratiNaStranicu(returnUrl);
     }
 
@@ -58,18 +70,18 @@ public class AccountController : Controller
         return RedirectToAction("Login");
     }
 
-    private async Task PrijaviDemoKorisnika()
+    private async Task PrijaviKorisnika(Korisnik korisnik)
     {
         // Kolačić omogućuje da prijava ostane aktivna pri otvaranju druge stranice.
         var claims = new List<Claim>
         {
-            new Claim(ClaimTypes.NameIdentifier, "demo-player"),
-            new Claim(ClaimTypes.Name, "Igrač")
+            new Claim(ClaimTypes.NameIdentifier, korisnik.Id.ToString()),
+            new Claim(ClaimTypes.Name, korisnik.Ime)
         };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        var korisnik = new ClaimsPrincipal(identity);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, korisnik);
+        var principal = new ClaimsPrincipal(identity);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
     }
 
     private IActionResult VratiNaStranicu(string? returnUrl)
