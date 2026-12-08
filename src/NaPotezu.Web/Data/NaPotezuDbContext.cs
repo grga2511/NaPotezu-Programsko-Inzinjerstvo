@@ -12,6 +12,8 @@ public class NaPotezuDbContext : DbContext
 
     public DbSet<Korisnik> Korisnici => Set<Korisnik>();
 
+    public DbSet<Dogadaj> Dogadaji => Set<Dogadaj>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
@@ -19,5 +21,20 @@ public class NaPotezuDbContext : DbContext
         b.Entity<Korisnik>()
             .HasIndex(k => k.Email)
             .IsUnique();
+
+        b.Entity<Dogadaj>(e =>
+        {
+            e.Property(d => d.Naziv).IsRequired().HasMaxLength(100);
+            e.Property(d => d.Igra).IsRequired().HasMaxLength(100);
+            e.Property(d => d.Lokacija).IsRequired().HasMaxLength(150);
+            e.Property(d => d.Opis).IsRequired().HasMaxLength(1000);
+
+            e.HasOne(d => d.Organizator)
+                .WithMany()
+                .HasForeignKey(d => d.OrganizatorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(d => d.Termin);
+        });
     }
 }

@@ -14,6 +14,7 @@
                 <th>Igra</th>
                 <th>Lokacija</th>
                 <th>Vrijeme</th>
+                <th>Organizator</th>
                 <th>Igrači</th>
                 <th>Tvoja prijava</th>
                 <th></th>
@@ -26,7 +27,8 @@
                     <td>@dogadaj.Naziv</td>
                     <td>@dogadaj.Igra</td>
                     <td>@dogadaj.Lokacija</td>
-                    <td>@dogadaj.Termin</td>
+                    <td>@dogadaj.Termin.ToString("dd.MM.yyyy. HH:mm")</td>
+                    <td>@dogadaj.Organizator@(dogadaj.JeOrganizator ? " (ti)" : "")</td>
                     <td>@dogadaj.BrojIgraca / @dogadaj.MaxIgraca</td>
                     <td>@(dogadaj.Prijavljen ? "Prijavljen" : "Nisi prijavljen")</td>
                     <td><a asp-action="Details" asp-route-id="@dogadaj.Id">Odaberi</a></td>
@@ -36,4 +38,4 @@
     </table>
 </div>
 
-<p class="note">Ovo su ogledni događaji. Prijave se čuvaju tijekom demo sesije, bez baze podataka.</p>
+<p class="note">Događaji se čuvaju u bazi podataka. Prijave na događaj još se čuvaju samo tijekom demo sesije.</p>

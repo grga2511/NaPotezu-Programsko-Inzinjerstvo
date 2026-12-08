@@ -1,6 +1,9 @@
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using NaPotezu.Web.Data;
 using NaPotezu.Web.Models;
 
 namespace NaPotezu.Web.Controllers;
@@ -8,27 +11,45 @@ namespace NaPotezu.Web.Controllers;
 [Authorize]
 public class EventsController : Controller
 {
-    public IActionResult Index()
+    private readonly NaPotezuDbContext _db;
+
+    public EventsController(NaPotezuDbContext db)
     {
-        return View(DohvatiDogadaje());
+        _db = db;
     }
 
-    public IActionResult Details(int id)
+    public async Task<IActionResult> Index()
     {
-        var dogadaj = DohvatiDogadaje().Find(d => d.Id == id);
+        var dogadaji = await _db.Dogadaji
+            .Include(d => d.Organizator)
+            .OrderBy(d => d.Termin)
+            .ToListAsync();
+
+        var prijave = DohvatiPrijave();
+        var korisnikId = TrenutniKorisnikId();
+
+        return View(dogadaji.Select(d => Prikaz(d, prijave, korisnikId)).ToList());
+    }
+
+    public async Task<IActionResult> Details(int id)
+    {
+        var dogadaj = await _db.Dogadaji
+            .Include(d => d.Organizator)
+            .FirstOrDefaultAsync(d => d.Id == id);
+
         if (dogadaj == null)
         {
             return NotFound();
         }
 
-        return View(dogadaj);
+        return View(Prikaz(dogadaj, DohvatiPrijave(), TrenutniKorisnikId()));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Join(int id)
+    public async Task<IActionResult> Join(int id)
     {
-        var dogadaj = DohvatiDogadaje().Find(d => d.Id == id);
+        var dogadaj = await _db.Dogadaji.FindAsync(id);
         if (dogadaj == null)
         {
             return NotFound();
@@ -55,9 +76,9 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Leave(int id)
+    public async Task<IActionResult> Leave(int id)
     {
-        if (!DohvatiDogadaje().Any(d => d.Id == id))
+        if (!await _db.Dogadaji.AnyAsync(d => d.Id == id))
         {
             return NotFound();
         }
@@ -76,6 +97,31 @@ public class EventsController : Controller
         return RedirectToAction("Details", new { id });
     }
 
+    private EventModel Prikaz(Dogadaj dogadaj, List<int> prijave, int korisnikId)
+    {
+        var prijavljen = prijave.Contains(dogadaj.Id);
+
+        return new EventModel
+        {
+            Id = dogadaj.Id,
+            Naziv = dogadaj.Naziv,
+            Igra = dogadaj.Igra,
+            Lokacija = dogadaj.Lokacija,
+            Termin = dogadaj.Termin,
+            Opis = dogadaj.Opis,
+            BrojIgraca = prijavljen ? dogadaj.BrojIgraca + 1 : dogadaj.BrojIgraca,
+            MaxIgraca = dogadaj.MaxIgraca,
+            Prijavljen = prijavljen,
+            Organizator = dogadaj.Organizator?.Ime ?? "",
+            JeOrganizator = dogadaj.OrganizatorId == korisnikId
+        };
+    }
+
+    private int TrenutniKorisnikId()
+    {
+        return int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
+    }
+
     private List<int> DohvatiPrijave()
     {
         var podaci = HttpContext.Session.GetString("Prijave");
@@ -90,46 +136,5 @@ public class EventsController : Controller
     private void SpremiPrijave(List<int> prijave)
     {
         HttpContext.Session.SetString("Prijave", JsonSerializer.Serialize(prijave));
-    }
-
-    private List<EventModel> DohvatiDogadaje()
-    {
-        // Ogledni događaji. Kasnije ih možemo dohvaćati iz baze.
-        var dogadaji = new List<EventModel>
-        {
-            new EventModel
-            {
-                Id = 1, Naziv = "Večer Catana", Igra = "Catan",
-                Lokacija = "Igraonica 1", Termin = "Četvrtak, 18:00",
-                Opis = "Opuštena partija Catana. Dobrodošli su i početnici.",
-                BrojIgraca = 3, MaxIgraca = 4
-            },
-            new EventModel
-            {
-                Id = 2, Naziv = "Prijateljski šah", Igra = "Šah",
-                Lokacija = "Igraonica 2", Termin = "Petak, 17:00",
-                Opis = "Prijateljske partije šaha za sve razine iskustva.",
-                BrojIgraca = 6, MaxIgraca = 8
-            },
-            new EventModel
-            {
-                Id = 3, Naziv = "Uno druženje", Igra = "Uno",
-                Lokacija = "Igraonica 1", Termin = "Subota, 19:00",
-                Opis = "Druženje uz Uno. Ovaj ogledni događaj već je popunjen.",
-                BrojIgraca = 4, MaxIgraca = 4
-            }
-        };
-
-        var prijave = DohvatiPrijave();
-        foreach (var dogadaj in dogadaji)
-        {
-            dogadaj.Prijavljen = prijave.Contains(dogadaj.Id);
-            if (dogadaj.Prijavljen)
-            {
-                dogadaj.BrojIgraca++;
-            }
-        }
-
-        return dogadaji;
     }
 }

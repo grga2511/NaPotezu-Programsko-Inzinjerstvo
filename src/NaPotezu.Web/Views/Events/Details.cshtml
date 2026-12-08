@@ -6,7 +6,8 @@
 <h2>@Model.Naziv</h2>
 <p><strong>Igra:</strong> @Model.Igra</p>
 <p><strong>Lokacija:</strong> @Model.Lokacija</p>
-<p><strong>Vrijeme:</strong> @Model.Termin</p>
+<p><strong>Vrijeme:</strong> @Model.Termin.ToString("dd.MM.yyyy. HH:mm")</p>
+<p><strong>Organizator:</strong> @Model.Organizator</p>
 <p><strong>Broj igrača:</strong> <span id="player-count">@Model.BrojIgraca / @Model.MaxIgraca</span></p>
 <p>@Model.Opis</p>
 
