@@ -1,0 +1,60 @@
+@model PretragaKorisnikaModel
+@{
+	ViewData["Title"] = "Pretraga korisnika";
+}
+
+<div class="page-heading">
+	<p class="eyebrow">Zajednica</p>
+	<h1>Pretraga korisnika</h1>
+	<p class="muted">Upiši ime ili e-mail adresu i provjeri postoji li taj korisnik.</p>
+</div>
+
+<section class="panel">
+	<form asp-action="Index" method="get">
+		<div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
+
+		<label asp-for="Upit">Ime ili e-mail</label>
+		<input asp-for="Upit" autocomplete="off" placeholder="npr. Ana" />
+
+		<button type="submit">Traži</button>
+	</form>
+</section>
+
+@if (Model.Pretrazeno)
+{
+	<section class="panel">
+		<h2>Rezultati pretrage</h2>
+
+		@if (Model.Rezultati.Count == 0)
+		{
+			<p class="message" role="status">
+				Nije pronađen nijedan korisnik za upit „@Model.Upit".
+			</p>
+		}
+		else
+		{
+			<p class="message" role="status">
+				Pronađenih korisnika: @Model.Rezultati.Count
+			</p>
+
+			<ul>
+				@foreach (NadeniKorisnik korisnik in Model.Rezultati)
+				{
+					<li>@korisnik.Ime</li>
+				}
+			</ul>
+
+			@if (Model.Rezultati.Count == Model.Ogranicenje)
+			{
+				<p class="note">
+					Prikazujemo najviše @Model.Ogranicenje rezultata.
+					Suzi pretragu ako tražiš određenog korisnika.
+				</p>
+			}
+		}
+	</section>
+}
+
+<p style="margin-top: 20px">
+	<a asp-controller="Events" asp-action="Index">Povratak na događaje</a>
+</p>

@@ -15,6 +15,7 @@
 				@if (User.Identity?.IsAuthenticated == true)
 				{
 					<a asp-controller="Events" asp-action="Index">Događaji</a>
+					<a asp-controller="Search" asp-action="Index">Pretraga korisnika</a>
 					<a asp-controller="Profile" asp-action="Index">Moj profil</a>
 					<form asp-controller="Account" asp-action="Logout" method="post">
 						<button type="submit" class="secondary-button">Odjavi se</button>
