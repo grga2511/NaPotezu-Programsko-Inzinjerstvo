@@ -39,7 +39,10 @@ public class AccountController : Controller
         }
         // Zamijenjen test sustav sa podatcima iz baze
         var email = model.Email.Trim().ToLowerInvariant();
-        var korisnik = await _db.Korisnici.FirstOrDefaultAsync(k => k.Email == email && k.Lozinka == model.Password);
+
+        var korisnik = await _db.Korisnici.FirstOrDefaultAsync(
+            k => k.Email.Trim().ToLower() == email
+                 && k.Lozinka == model.Password);
 
         if (korisnik == null)
         {
@@ -55,7 +58,12 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Demo(string? returnUrl)
     {
-        var korisnik = await _db.Korisnici.OrderBy(k => k.Id).FirstAsync();
+        var korisnik = await _db.Korisnici.OrderBy(k => k.Id).FirstOrDefaultAsync();
+        if (korisnik == null)
+        {
+            ModelState.AddModelError("", "Nema dostupnih računa za demo prijavu.");
+            return View("Login", new LoginModel { ReturnUrl = returnUrl });
+        }
         await PrijaviKorisnika(korisnik);
         return VratiNaStranicu(returnUrl);
     }

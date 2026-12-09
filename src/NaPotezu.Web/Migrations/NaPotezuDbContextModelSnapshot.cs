@@ -95,7 +95,7 @@ namespace NaPotezu.Web.Migrations
                     b.HasOne("NaPotezu.Web.Models.Korisnik", "Organizator")
                         .WithMany()
                         .HasForeignKey("OrganizatorId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Organizator");

@@ -4,9 +4,13 @@ namespace NaPotezu.Web.Data;
 
 public static class PocetniPodaci
 {
-    public static void Napuni(NaPotezuDbContext db)
+    public static void Napuni(NaPotezuDbContext db, bool novaBaza = true)
     {
-        NapuniKorisnike(db);
+        if (novaBaza)
+        {
+            NapuniKorisnike(db);
+        }
+
         NapuniDogadaje(db);
     }
 

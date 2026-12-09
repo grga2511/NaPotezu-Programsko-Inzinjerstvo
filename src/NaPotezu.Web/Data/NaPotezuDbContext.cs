@@ -32,7 +32,7 @@ public class NaPotezuDbContext : DbContext
             e.HasOne(d => d.Organizator)
                 .WithMany()
                 .HasForeignKey(d => d.OrganizatorId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             e.HasIndex(d => d.Termin);
         });

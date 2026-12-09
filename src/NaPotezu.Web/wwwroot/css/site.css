@@ -1,154 +1,154 @@
+* {
+  box-sizing: border-box;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    color: #222;
-    background-color: #f2f2f2;
-}
-
-header {
-    background-color: #ddd;
-    padding: 18px;
-    text-align: center;
-    border-bottom: 1px solid #bbb;
-}
-
-header h1 {
-    margin: 0;
-    font-size: 24px;
-}
-
-.container {
-    max-width: 1000px;
-    padding: 20px;
-    margin: 20px auto;
-}
-
-nav {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 15px;
-}
-
-nav button {
-    margin-top: 0;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #233947;
+  background: #f4f3ef;
+  line-height: 1.5;
 }
 
 a {
-    color: #205b9b;
+  color: #28665f;
 }
 
-.table-container {
-    overflow-x: auto;
+h1, h2, h3 {
+  line-height: 1.2;
+  margin: 0 0 14px;
 }
 
-.message {
-    padding: 10px;
-    background-color: #e4eddc;
-    border: 1px solid #9cad8c;
-}
-
-.login-box {
-    max-width: 350px;
-    margin: 0 auto;
-    padding: 25px;
-    background-color: white;
-    border: 1px solid #bbb;
+h1 {
+  font-size: 30px;
 }
 
 h2 {
-    margin-top: 0;
+  font-size: 22px;
 }
 
-label {
-    display: block;
-    margin-top: 15px;
-    margin-bottom: 5px;
+p {
+  margin: 0 0 16px;
 }
 
-input[type="email"], input[type="password"], input[type="text"],
-input[type="number"], input[type="datetime-local"], textarea {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 8px;
-    border: 1px solid #999;
-    font-size: 16px;
+header {
+  background: #203744;
+  color: white;
 }
 
-textarea {
-    font-family: inherit;
-    resize: vertical;
+.header-inner {
+  max-width: 1120px;
+  margin: auto;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 }
 
-.form-box {
-    max-width: 520px;
-    padding: 25px;
-    background-color: white;
-    border: 1px solid #bbb;
+.brand {
+  color: #f1c47b;
+  text-decoration: none;
+  font-size: 27px;
+  font-weight: 700;
 }
 
-button {
-    padding: 9px 16px;
-    margin-top: 15px;
-    border: 1px solid #205b9b;
-    background-color: #2874bd;
+nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+  nav a {
     color: white;
-    cursor: pointer;
-    font-size: 16px;
+    text-decoration: none;
+  }
+
+    nav a:hover {
+      color: #f1c47b;
+    }
+
+  nav form {
+    margin: 0;
+  }
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 34px auto;
+  padding: 0 24px;
+  flex: 1;
 }
 
-button:hover {
-    background-color: #205b9b;
+button, .button {
+  display: inline-block;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #2b7066;
+  color: white;
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 600;
 }
+
+  button:hover, .button:hover {
+    background: #20594f;
+  }
 
 .secondary-button {
-    background-color: #666;
-    border-color: #555;
-    margin-top: 0;
+  background: #e9efed;
+  color: #233947;
+  border-color: #cbd7d2;
 }
 
-.show-password, .demo-info, .note {
-    font-size: 14px;
+  .secondary-button:hover {
+    background: #dce6e1;
+  }
+
+.danger-button {
+  background: #ad3943;
 }
 
-.demo-info {
-    margin-top: 20px;
-    padding-top: 10px;
-    border-top: 1px solid #ccc;
+  .danger-button:hover {
+    background: #882b34;
+  }
+
+.full-width {
+  width: 100%;
 }
 
-.error {
-    color: #a00000;
-    display: block;
-    margin-top: 5px;
-    font-size: 14px;
-}
-
-.error ul {
-    padding-left: 20px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background-color: white;
-}
-
-th, td {
-    border: 1px solid #aaa;
-    padding: 10px;
-    text-align: left;
-}
-
-th {
-    background-color: #ddd;
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 3px solid #d49b3f;
+  outline-offset: 3px;
 }
 
 footer {
-    margin: 30px 0;
-    text-align: center;
-    color: #555;
-    font-size: 14px;
+  padding: 22px;
+  border-top: 1px solid #dce1dc;
+  color: #66746f;
+  text-align: center;
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .header-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  nav {
+    gap: 16px;
+  }
+
+  .container {
+    padding: 0 16px;
+    margin: 24px auto;
+  }
 }

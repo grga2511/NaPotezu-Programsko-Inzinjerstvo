@@ -1,0 +1,26 @@
+@model BrisanjeRacunaModel
+@{
+    ViewData["Title"] = "Brisanje računa";
+}
+
+<div class="login-box">
+    <h2>Brisanje računa</h2>
+    <p>Brisanjem se trajno uklanja tvoj korisnički račun. Ovu radnju nije moguće poništiti.</p>
+
+    <form asp-action="Delete" method="post">
+        <div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
+
+        <label asp-for="Lozinka">Potvrdi svoju lozinku:</label>
+        <input asp-for="Lozinka" autocomplete="current-password" />
+        <span asp-validation-for="Lozinka" class="error"></span>
+
+        <label class="show-password">
+            <input asp-for="PotvrdaBrisanja" /> Želim trajno obrisati svoj račun.
+        </label>
+        <span asp-validation-for="PotvrdaBrisanja" class="error"></span>
+
+        <button type="submit">Trajno obriši račun</button>
+    </form>
+
+    <p><a asp-controller="Profile" asp-action="Index">Odustani i vrati se na profil</a></p>
+</div>

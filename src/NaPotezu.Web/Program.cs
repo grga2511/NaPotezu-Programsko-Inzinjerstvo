@@ -5,6 +5,9 @@ using NaPotezu.Web.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+NaPotezu.Web.Services.RegistracijaRacuna.Dodaj(builder.Services);
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<NaPotezu.Web.Security.ProvjeraPrijave>();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -20,6 +23,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
+        options.EventsType = typeof(NaPotezu.Web.Security.ProvjeraPrijave);
         options.Cookie.Name = "NaPotezu.Auth";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
@@ -39,8 +43,9 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<NaPotezuDbContext>();
+    bool novaBaza = !db.Database.GetAppliedMigrations().Any();
     db.Database.Migrate();
-    PocetniPodaci.Napuni(db);
+    PocetniPodaci.Napuni(db, novaBaza);
 }
 
 if (!app.Environment.IsDevelopment())

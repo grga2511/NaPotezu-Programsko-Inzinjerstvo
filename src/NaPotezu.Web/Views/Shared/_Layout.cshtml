@@ -1,30 +1,37 @@
 <!DOCTYPE html>
 <html lang="hr">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] - Društvene igre</title>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>@ViewData["Title"] - NaPotezu</title>
+	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <h1>Aplikacija za društvene igre</h1>
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <nav>
-                <a asp-controller="Events" asp-action="Index">Događaji</a>
-                <form asp-controller="Account" asp-action="Logout" method="post">
-                    <button type="submit" class="secondary-button">Odjavi se iz aplikacije</button>
-                </form>
-            </nav>
-        }
-    </header>
-
-    <main class="container">
-        @RenderBody()
-    </main>
-
-    <footer>Studentski projekt - 2026.</footer>
-    @await RenderSectionAsync("Scripts", required: false)
+	<header>
+		<div class="header-inner">
+			<a class="brand" asp-controller="Events" asp-action="Index">NaPotezu</a>
+			<nav aria-label="Glavni izbornik">
+				@if (User.Identity?.IsAuthenticated == true)
+				{
+					<a asp-controller="Events" asp-action="Index">Događaji</a>
+					<a asp-controller="Profile" asp-action="Index">Moj profil</a>
+					<form asp-controller="Account" asp-action="Logout" method="post">
+						<button type="submit" class="secondary-button">Odjavi se</button>
+					</form>
+				}
+				else
+				{
+					<a asp-controller="Account" asp-action="Login">Prijava</a>
+					<a asp-controller="Register" asp-action="Index">Registracija</a>
+				}
+			</nav>
+		</div>
+	</header>
+	<main class="container">
+		@RenderBody()
+	</main>
+	<footer>NaPotezu · Druženje uz društvene igre</footer>
+	@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

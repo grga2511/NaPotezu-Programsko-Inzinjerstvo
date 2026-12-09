@@ -1,0 +1,41 @@
+@model RegistracijaModel
+@{
+	ViewData["Title"] = "Registracija";
+}
+
+<div class="login-box">
+	<h2>Registracija korisnika</h2>
+	<p>Napravi svoj račun za pristup aplikaciji.</p>
+
+	<form asp-action="Index" method="post">
+		<div asp-validation-summary="ModelOnly"
+			 class="error" role="alert"></div>
+
+		<label asp-for="Ime">Ime:</label>
+		<input asp-for="Ime" autocomplete="name" />
+		<span asp-validation-for="Ime" class="error"></span>
+
+		<label asp-for="Email">E-mail:</label>
+		<input asp-for="Email" type="email" autocomplete="username" />
+		<span asp-validation-for="Email" class="error"></span>
+
+		<p class="note">
+			Lozinka mora imati 8–128 znakova, barem jedno slovo i broj.
+		</p>
+
+		<label asp-for="Lozinka">Lozinka:</label>
+		<input asp-for="Lozinka" autocomplete="new-password" />
+		<span asp-validation-for="Lozinka" class="error"></span>
+
+		<label asp-for="PotvrdaLozinke">Ponovi lozinku:</label>
+		<input asp-for="PotvrdaLozinke" autocomplete="new-password" />
+		<span asp-validation-for="PotvrdaLozinke" class="error"></span>
+
+		<button type="submit">Napravi račun</button>
+	</form>
+
+	<p>
+		Već imaš račun?
+		<a asp-controller="Account" asp-action="Login">Prijavi se</a>
+	</p>
+</div>
