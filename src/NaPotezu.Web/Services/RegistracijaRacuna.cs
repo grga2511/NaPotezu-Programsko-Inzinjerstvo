@@ -1,4 +1,5 @@
 using NaPotezu.Web.Data;
+using NaPotezu.Web.Data.Pretraga;
 using NaPotezu.Web.Services.Pravila;
 
 namespace NaPotezu.Web.Services;
@@ -23,5 +24,17 @@ public static class RegistracijaRacuna
 
         services.AddScoped<IDodavanjeKorisnika, KorisniciBaza>();
         services.AddScoped<RegistracijaService>();
+
+        // Pretraga korisnika ima vlastito spremište, pa KorisniciBaza ostaje nepromijenjena.
+        services.AddScoped<IPretragaKorisnika, PretragaKorisnikaBaza>();
+        services.AddScoped<PretragaKorisnikaService>();
+
+        // O: pretragu po novom podatku uključujemo dodavanjem još jedne registracije.
+        services.AddScoped<PoljePretrage, PoljeImena>();
+        services.AddScoped<PoljePretrage, PoljeEmaila>();
+
+        // O: novo pravilo upita uključujemo dodavanjem još jedne registracije.
+        services.AddScoped<PraviloPretrage, PraviloDuljineUpita>();
+        services.AddScoped<ProvjeraUpita>();
     }
 }
