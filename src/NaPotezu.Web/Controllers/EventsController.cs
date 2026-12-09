@@ -71,7 +71,7 @@ public class EventsController : Controller
             Termin = model.Termin!.Value,
             Opis = (model.Opis ?? "").Trim(),
             MaxIgraca = model.MaxIgraca!.Value,
-            BrojIgraca = 0,
+            BrojIgraca = 1,
             OrganizatorId = TrenutniKorisnikId()
         };
 
@@ -206,7 +206,8 @@ public class EventsController : Controller
 
     private EventModel Prikaz(Dogadaj dogadaj, List<int> prijave, int korisnikId)
     {
-        var prijavljen = prijave.Contains(dogadaj.Id);
+        var jeOrganizator = dogadaj.OrganizatorId == korisnikId;
+        var uSesiji = prijave.Contains(dogadaj.Id);
 
         return new EventModel
         {
@@ -216,11 +217,11 @@ public class EventsController : Controller
             Lokacija = dogadaj.Lokacija,
             Termin = dogadaj.Termin,
             Opis = dogadaj.Opis,
-            BrojIgraca = prijavljen ? dogadaj.BrojIgraca + 1 : dogadaj.BrojIgraca,
+            BrojIgraca = (!jeOrganizator && uSesiji) ? dogadaj.BrojIgraca + 1 : dogadaj.BrojIgraca,
             MaxIgraca = dogadaj.MaxIgraca,
-            Prijavljen = prijavljen,
+            Prijavljen = jeOrganizator || uSesiji,
             Organizator = dogadaj.Organizator?.Ime ?? "",
-            JeOrganizator = dogadaj.OrganizatorId == korisnikId
+            JeOrganizator = jeOrganizator
         };
     }
 

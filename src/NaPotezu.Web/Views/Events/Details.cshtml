@@ -24,7 +24,11 @@
     </p>
 }
 
-@if (Model.Prijavljen)
+@if (Model.JeOrganizator)
+{
+    <p id="participation-status"><strong>Kao organizator računaš se među igračima.</strong></p>
+}
+else if (Model.Prijavljen)
 {
     <p id="participation-status"><strong>Prijavljen si na ovaj događaj.</strong></p>
     <form asp-action="Leave" asp-route-id="@Model.Id" method="post">
