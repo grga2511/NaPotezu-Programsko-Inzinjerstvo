@@ -1,0 +1,35 @@
+@model DogadajUredivanjeModel
+@{
+    ViewData["Title"] = "Uređivanje događaja";
+}
+
+<div class="form-box">
+    <h2>Uredi događaj</h2>
+    <p><strong>@Model.Naziv</strong> (@Model.Igra)</p>
+    <p class="note">Naziv i igra zadaju se pri stvaranju događaja i ovdje se ne mijenjaju.</p>
+
+    <form id="event-form" asp-action="Edit" method="post" novalidate>
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
+
+        <label asp-for="Lokacija">Lokacija:</label>
+        <input asp-for="Lokacija" type="text" />
+        <span asp-validation-for="Lokacija" class="error"></span>
+
+        <label asp-for="Termin">Vrijeme održavanja:</label>
+        <input asp-for="Termin" type="datetime-local" />
+        <span asp-validation-for="Termin" class="error"></span>
+
+        <label asp-for="MaxIgraca">Najveći broj igrača (trenutačno prijavljeno: @Model.BrojIgraca):</label>
+        <input asp-for="MaxIgraca" type="number" min="1" max="100" />
+        <span asp-validation-for="MaxIgraca" class="error"></span>
+
+        <label asp-for="Opis">Opis:</label>
+        <textarea asp-for="Opis" rows="4"></textarea>
+        <span asp-validation-for="Opis" class="error"></span>
+
+        <button type="submit">Spremi promjene</button>
+    </form>
+</div>
+
+<p><a asp-action="Details" asp-route-id="@Model.Id">Natrag na detalje događaja</a></p>

@@ -45,6 +45,113 @@ public class EventsController : Controller
         return View(Prikaz(dogadaj, DohvatiPrijave(), TrenutniKorisnikId()));
     }
 
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View(new DogadajFormModel
+        {
+            Termin = DateTime.Today.AddDays(7).AddHours(18)
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(DogadajFormModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var dogadaj = new Dogadaj
+        {
+            Naziv = model.Naziv.Trim(),
+            Igra = model.Igra.Trim(),
+            Lokacija = model.Lokacija.Trim(),
+            Termin = model.Termin!.Value,
+            Opis = (model.Opis ?? "").Trim(),
+            MaxIgraca = model.MaxIgraca!.Value,
+            BrojIgraca = 0,
+            OrganizatorId = TrenutniKorisnikId()
+        };
+
+        _db.Dogadaji.Add(dogadaj);
+        await _db.SaveChangesAsync();
+
+        TempData["Poruka"] = "Događaj je stvoren.";
+        return RedirectToAction("Details", new { id = dogadaj.Id });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var dogadaj = await _db.Dogadaji.FindAsync(id);
+        if (dogadaj == null)
+        {
+            return NotFound();
+        }
+
+        if (dogadaj.OrganizatorId != TrenutniKorisnikId())
+        {
+            TempData["Poruka"] = "Samo organizator može uređivati ovaj događaj.";
+            return RedirectToAction("Details", new { id });
+        }
+
+        return View(new DogadajUredivanjeModel
+        {
+            Id = dogadaj.Id,
+            Naziv = dogadaj.Naziv,
+            Igra = dogadaj.Igra,
+            BrojIgraca = dogadaj.BrojIgraca,
+            Lokacija = dogadaj.Lokacija,
+            Termin = dogadaj.Termin,
+            Opis = dogadaj.Opis,
+            MaxIgraca = dogadaj.MaxIgraca
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(DogadajUredivanjeModel model)
+    {
+        var dogadaj = await _db.Dogadaji.FindAsync(model.Id);
+        if (dogadaj == null)
+        {
+            return NotFound();
+        }
+
+        if (dogadaj.OrganizatorId != TrenutniKorisnikId())
+        {
+            TempData["Poruka"] = "Samo organizator može uređivati ovaj događaj.";
+            return RedirectToAction("Details", new { id = model.Id });
+        }
+
+        if (model.MaxIgraca.HasValue && model.MaxIgraca.Value < dogadaj.BrojIgraca)
+        {
+            ModelState.AddModelError(
+                nameof(model.MaxIgraca),
+                $"Na događaj je već prijavljeno {dogadaj.BrojIgraca} igrača, pa najveći broj ne može biti manji od toga.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            model.Naziv = dogadaj.Naziv;
+            model.Igra = dogadaj.Igra;
+            model.BrojIgraca = dogadaj.BrojIgraca;
+            return View(model);
+        }
+
+        dogadaj.Lokacija = model.Lokacija.Trim();
+        dogadaj.Termin = model.Termin!.Value;
+        dogadaj.Opis = (model.Opis ?? "").Trim();
+        dogadaj.MaxIgraca = model.MaxIgraca!.Value;
+
+        await _db.SaveChangesAsync();
+
+        TempData["Poruka"] = "Promjene su spremljene.";
+        return RedirectToAction("Details", new { id = dogadaj.Id });
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Join(int id)

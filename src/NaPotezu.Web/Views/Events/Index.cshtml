@@ -6,36 +6,45 @@
 <h2>Događaji za igranje</h2>
 <p>Dobro došao, @User.Identity?.Name! Odaberi događaj za više informacija i prijavu.</p>
 
-<div class="table-container">
-    <table>
-        <thead>
-            <tr>
-                <th>Događaj</th>
-                <th>Igra</th>
-                <th>Lokacija</th>
-                <th>Vrijeme</th>
-                <th>Organizator</th>
-                <th>Igrači</th>
-                <th>Tvoja prijava</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var dogadaj in Model)
-            {
+<p><a asp-action="Create">Stvori novi događaj</a></p>
+
+@if (Model.Count == 0)
+{
+    <p>Trenutačno nema nijednog događaja. Stvori prvi.</p>
+}
+else
+{
+    <div class="table-container">
+        <table>
+            <thead>
                 <tr>
-                    <td>@dogadaj.Naziv</td>
-                    <td>@dogadaj.Igra</td>
-                    <td>@dogadaj.Lokacija</td>
-                    <td>@dogadaj.Termin.ToString("dd.MM.yyyy. HH:mm")</td>
-                    <td>@dogadaj.Organizator@(dogadaj.JeOrganizator ? " (ti)" : "")</td>
-                    <td>@dogadaj.BrojIgraca / @dogadaj.MaxIgraca</td>
-                    <td>@(dogadaj.Prijavljen ? "Prijavljen" : "Nisi prijavljen")</td>
-                    <td><a asp-action="Details" asp-route-id="@dogadaj.Id">Odaberi</a></td>
+                    <th>Događaj</th>
+                    <th>Igra</th>
+                    <th>Lokacija</th>
+                    <th>Vrijeme</th>
+                    <th>Organizator</th>
+                    <th>Igrači</th>
+                    <th>Tvoja prijava</th>
+                    <th></th>
                 </tr>
-            }
-        </tbody>
-    </table>
-</div>
+            </thead>
+            <tbody>
+                @foreach (var dogadaj in Model)
+                {
+                    <tr>
+                        <td>@dogadaj.Naziv</td>
+                        <td>@dogadaj.Igra</td>
+                        <td>@dogadaj.Lokacija</td>
+                        <td>@dogadaj.Termin.ToString("dd.MM.yyyy. HH:mm")</td>
+                        <td>@dogadaj.Organizator@(dogadaj.JeOrganizator ? " (ti)" : "")</td>
+                        <td>@dogadaj.BrojIgraca / @dogadaj.MaxIgraca</td>
+                        <td>@(dogadaj.Prijavljen ? "Prijavljen" : "Nisi prijavljen")</td>
+                        <td><a asp-action="Details" asp-route-id="@dogadaj.Id">Odaberi</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
 
 <p class="note">Događaji se čuvaju u bazi podataka. Prijave na događaj još se čuvaju samo tijekom demo sesije.</p>

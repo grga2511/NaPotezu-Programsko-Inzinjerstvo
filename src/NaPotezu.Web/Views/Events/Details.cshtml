@@ -16,6 +16,14 @@
     <p class="message" role="status">@poruka</p>
 }
 
+@if (Model.JeOrganizator)
+{
+    <p id="organizer-tools">
+        Organizator si ovog događaja.
+        <a asp-action="Edit" asp-route-id="@Model.Id">Uredi događaj</a>
+    </p>
+}
+
 @if (Model.Prijavljen)
 {
     <p id="participation-status"><strong>Prijavljen si na ovaj događaj.</strong></p>
