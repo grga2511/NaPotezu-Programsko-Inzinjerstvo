@@ -6,7 +6,8 @@
 <h2>@Model.Naziv</h2>
 <p><strong>Igra:</strong> @Model.Igra</p>
 <p><strong>Lokacija:</strong> @Model.Lokacija</p>
-<p><strong>Vrijeme:</strong> @Model.Termin</p>
+<p><strong>Vrijeme:</strong> @Model.Termin.ToString("dd.MM.yyyy. HH:mm")</p>
+<p><strong>Organizator:</strong> @Model.Organizator</p>
 <p><strong>Broj igrača:</strong> <span id="player-count">@Model.BrojIgraca / @Model.MaxIgraca</span></p>
 <p>@Model.Opis</p>
 
@@ -15,7 +16,19 @@
     <p class="message" role="status">@poruka</p>
 }
 
-@if (Model.Prijavljen)
+@if (Model.JeOrganizator)
+{
+    <p id="organizer-tools">
+        Organizator si ovog događaja.
+        <a asp-action="Edit" asp-route-id="@Model.Id">Uredi događaj</a>
+    </p>
+}
+
+@if (Model.JeOrganizator)
+{
+    <p id="participation-status"><strong>Kao organizator računaš se među igračima.</strong></p>
+}
+else if (Model.Prijavljen)
 {
     <p id="participation-status"><strong>Prijavljen si na ovaj događaj.</strong></p>
     <form asp-action="Leave" asp-route-id="@Model.Id" method="post">

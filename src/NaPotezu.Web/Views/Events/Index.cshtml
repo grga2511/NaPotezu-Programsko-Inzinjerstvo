@@ -7,38 +7,47 @@
 	<p class="eyebrow">Vrijeme je za druženje</p>
 	<h1>Pronađi svoju sljedeću igru</h1>
 	<p>Dobro došao, @User.Identity?.Name! Odaberi događaj i pogledaj detalje.</p>
+	<a class="button" asp-action="Create">Stvori novi događaj</a>
 </div>
 
-<div class="events-grid">
-	@foreach (var dogadaj in Model)
-	{
-		<article class="event-card">
-			@if (dogadaj.Prijavljen)
-			{
-				<span class="badge">Prijavljen</span>
-			}
-			else if (dogadaj.BrojIgraca >= dogadaj.MaxIgraca)
-			{
-				<span class="badge">Popunjeno</span>
-			}
-			else
-			{
-				<span class="badge">Slobodna mjesta</span>
-			}
+@if (Model.Count == 0)
+{
+	<p>Trenutačno nema nijednog događaja. Stvori prvi.</p>
+}
+else
+{
+	<div class="events-grid">
+		@foreach (var dogadaj in Model)
+		{
+			<article class="event-card">
+				@if (dogadaj.Prijavljen)
+				{
+					<span class="badge">Prijavljen</span>
+				}
+				else if (dogadaj.BrojIgraca >= dogadaj.MaxIgraca)
+				{
+					<span class="badge">Popunjeno</span>
+				}
+				else
+				{
+					<span class="badge">Slobodna mjesta</span>
+				}
 
-			<h2>@dogadaj.Naziv</h2>
-			<p class="muted">@dogadaj.Igra</p>
-			<p><strong>Lokacija:</strong> @dogadaj.Lokacija</p>
-			<p><strong>Vrijeme:</strong> @dogadaj.Termin</p>
-			<p><strong>Igrači:</strong> @dogadaj.BrojIgraca / @dogadaj.MaxIgraca</p>
+				<h2>@dogadaj.Naziv</h2>
+				<p class="muted">@dogadaj.Igra</p>
+				<p><strong>Lokacija:</strong> @dogadaj.Lokacija</p>
+				<p><strong>Vrijeme:</strong> @dogadaj.Termin.ToString("dd.MM.yyyy. HH:mm")</p>
+				<p><strong>Organizator:</strong> @dogadaj.Organizator@(dogadaj.JeOrganizator ? " (ti)" : "")</p>
+				<p><strong>Igrači:</strong> @dogadaj.BrojIgraca / @dogadaj.MaxIgraca</p>
 
-			<a class="button" asp-action="Details" asp-route-id="@dogadaj.Id">
-				Pogledaj događaj
-			</a>
-		</article>
-	}
-</div>
+				<a class="button" asp-action="Details" asp-route-id="@dogadaj.Id">
+					Pogledaj događaj
+				</a>
+			</article>
+		}
+	</div>
+}
 
 <p class="note">
-	Događaji su ogledni. Prijave na događaje čuvaju se tijekom sesije.
+	Događaji se čuvaju u bazi podataka. Prijave na događaj još se čuvaju samo tijekom demo sesije.
 </p>

@@ -7,7 +7,7 @@
   box-shadow: 0 3px 12px #20374408;
 }
 
-.login-box {
+.login-box, .form-panel {
   max-width: 480px;
   margin: auto;
   width: 100%;
@@ -77,13 +77,19 @@ label {
   font-weight: 600;
 }
 
-input[type="text"], input[type="email"], input[type="password"] {
+input[type="text"], input[type="email"], input[type="password"],
+input[type="number"], input[type="datetime-local"], textarea {
   width: 100%;
   padding: 11px;
   border: 1px solid #bccbc5;
   border-radius: 5px;
   font: inherit;
   background: #fdfefd;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 90px;
 }
 
 .show-password {

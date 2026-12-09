@@ -45,10 +45,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<NaPotezuDbContext>();
     bool novaBaza = !db.Database.GetAppliedMigrations().Any();
     db.Database.Migrate();
-    if (novaBaza)
-    {
-        PocetniPodaci.Napuni(db);
-    }
+    PocetniPodaci.Napuni(db, novaBaza);
 }
 
 if (!app.Environment.IsDevelopment())

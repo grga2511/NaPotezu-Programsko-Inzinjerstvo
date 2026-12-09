@@ -1,0 +1,41 @@
+@model DogadajFormModel
+@{
+    ViewData["Title"] = "Novi događaj";
+}
+
+<div class="panel form-panel">
+    <h2>Novi događaj</h2>
+    <p>Organizator si događaja koji ovdje stvoriš i poslije ga možeš urediti.</p>
+
+    <form id="event-form" asp-action="Create" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
+
+        <label asp-for="Naziv">Naziv događaja:</label>
+        <input asp-for="Naziv" type="text" />
+        <span asp-validation-for="Naziv" class="error"></span>
+
+        <label asp-for="Igra">Igra:</label>
+        <input asp-for="Igra" type="text" />
+        <span asp-validation-for="Igra" class="error"></span>
+
+        <label asp-for="Lokacija">Lokacija:</label>
+        <input asp-for="Lokacija" type="text" />
+        <span asp-validation-for="Lokacija" class="error"></span>
+
+        <label asp-for="Termin">Vrijeme održavanja:</label>
+        <input asp-for="Termin" type="datetime-local" />
+        <span asp-validation-for="Termin" class="error"></span>
+
+        <label asp-for="MaxIgraca">Najveći broj igrača:</label>
+        <input asp-for="MaxIgraca" type="number" min="1" max="100" />
+        <span asp-validation-for="MaxIgraca" class="error"></span>
+
+        <label asp-for="Opis">Opis (neobavezno):</label>
+        <textarea asp-for="Opis" rows="4"></textarea>
+        <span asp-validation-for="Opis" class="error"></span>
+
+        <button type="submit">Stvori događaj</button>
+    </form>
+</div>
+
+<p><a asp-action="Index">Natrag na popis događaja</a></p>
