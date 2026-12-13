@@ -1,4 +1,5 @@
 using NaPotezu.Web.Data;
+using NaPotezu.Web.Data.Filtri;
 using NaPotezu.Web.Data.Pretraga;
 using NaPotezu.Web.Services.Pravila;
 
@@ -36,5 +37,20 @@ public static class RegistracijaRacuna
         // O: novo pravilo upita uključujemo dodavanjem još jedne registracije.
         services.AddScoped<PraviloPretrage, PraviloDuljineUpita>();
         services.AddScoped<ProvjeraUpita>();
+
+        // Filtriranje ima vlastito spremište, pa EventsController ostaje nepromijenjen.
+        services.AddScoped<IFiltriranjeDogadaja, DogadajiBaza>();
+        services.AddScoped<FiltriranjeDogadajaService>();
+
+        // O: novi kriterij filtriranja uključujemo dodavanjem još jedne registracije.
+        services.AddScoped<IzvorFiltra, IzvorFiltraLokacije>();
+        services.AddScoped<IzvorFiltra, IzvorFiltraIgre>();
+        services.AddScoped<IzvorFiltra, IzvorFiltraOdDatuma>();
+        services.AddScoped<IzvorFiltra, IzvorFiltraDoDatuma>();
+
+        // O: novo pravilo filtra uključujemo dodavanjem još jedne registracije.
+        services.AddScoped<PraviloFiltra, PraviloRasponaDatuma>();
+        services.AddScoped<PraviloFiltra, PraviloDuljineFiltra>();
+        services.AddScoped<ProvjeraFiltra>();
     }
 }

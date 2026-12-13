@@ -1,0 +1,90 @@
+@model FiltarDogadajaModel
+@{
+	ViewData["Title"] = "Filtriranje događaja";
+}
+
+<div class="page-heading">
+	<p class="eyebrow">Brže do igre</p>
+	<h1>Filtriraj događaje</h1>
+	<p class="muted">Suzi popis po lokaciji, igri i razdoblju. Prazno polje se ne uzima u obzir.</p>
+</div>
+
+<section class="panel">
+	<form asp-action="Index" method="get">
+		<div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
+
+		<label asp-for="Lokacija">Lokacija</label>
+		<input asp-for="Lokacija" autocomplete="off" placeholder="npr. Igraonica 1" />
+
+		<label asp-for="Igra">Igra</label>
+		<input asp-for="Igra" autocomplete="off" placeholder="npr. Catan" />
+
+		<label asp-for="Od">Od datuma</label>
+		<input asp-for="Od" autocomplete="off" placeholder="dd.mm.gggg., npr. 25.12.2026." />
+
+		<label asp-for="Do">Do datuma</label>
+		<input asp-for="Do" autocomplete="off" placeholder="dd.mm.gggg., npr. 31.12.2026." />
+
+		<button type="submit">Filtriraj</button>
+		<a class="button" asp-action="Index">Poništi filtre</a>
+	</form>
+</section>
+
+<section class="panel">
+	<h2>Rezultati</h2>
+
+	@if (Model.Rezultati.Count == 0)
+	{
+		<p class="message" role="status">
+			@(Model.BrojKriterija == 0
+				? "Trenutačno nema nijednog događaja."
+				: "Nijedan događaj ne odgovara zadanim kriterijima. Pokušaj sa širim filtrom.")
+		</p>
+	}
+	else
+	{
+		<p class="message" role="status">
+			Pronađenih događaja: @Model.Rezultati.Count
+			@(Model.BrojKriterija == 0 ? "(prikazani su svi)" : "")
+		</p>
+
+		<div class="events-grid">
+			@foreach (NadeniDogadaj dogadaj in Model.Rezultati)
+			{
+				<article class="event-card">
+					@if (dogadaj.BrojIgraca >= dogadaj.MaxIgraca)
+					{
+						<span class="badge">Popunjeno</span>
+					}
+					else
+					{
+						<span class="badge">Slobodna mjesta</span>
+					}
+
+					<h2>@dogadaj.Naziv</h2>
+					<p class="muted">@dogadaj.Igra</p>
+					<p><strong>Lokacija:</strong> @dogadaj.Lokacija</p>
+					<p><strong>Vrijeme:</strong> @dogadaj.Termin.ToString("dd.MM.yyyy. HH:mm")</p>
+					<p><strong>Organizator:</strong> @dogadaj.Organizator</p>
+					<p><strong>Igrači:</strong> @dogadaj.BrojIgraca / @dogadaj.MaxIgraca</p>
+
+					<a class="button" asp-controller="Events" asp-action="Details" asp-route-id="@dogadaj.Id">
+						Pogledaj događaj
+					</a>
+				</article>
+			}
+		</div>
+
+		@if (Model.Rezultati.Count == Model.Ogranicenje)
+		{
+			<p class="note">
+				Prikazujemo najviše @Model.Ogranicenje događaja.
+				Suzi filtar ako tražiš određeni događaj.
+			</p>
+		}
+	}
+</section>
+
+<p style="margin-top: 20px">
+	<a asp-controller="Events" asp-action="Index">Povratak na sve događaje</a>
+</p>
