@@ -30,11 +30,11 @@ public class ObradaPredmetaService
     public async Task<string?> Spremi(ObradaPredmetaModel model, int administratorId)
     {
         if (!await _db.Korisnici.AnyAsync(k => k.Id == administratorId
-            && k.Uloga == Uloge.Administrator)) return "Nemaš pravo obrađivati predmete.";
+            && k.Uloga == Uloge.Administrator && !k.Blokiran)) return "Nemaš pravo obrađivati predmete.";
         var predmet = await _db.Predmeti.FindAsync(model.Id);
         if (predmet == null) return "Predmet više ne postoji.";
         if (model.DodijeljenId != null && !await _db.Korisnici.AnyAsync(k => k.Id == model.DodijeljenId
-            && k.Uloga == Uloge.Administrator)) return "Odaberi aktivnog administratora.";
+            && k.Uloga == Uloge.Administrator && !k.Blokiran)) return "Odaberi aktivnog administratora.";
         if (model.Status == StatusPredmeta.Rijeseno && string.IsNullOrWhiteSpace(model.Napomena))
             return "Pri rješavanju predmeta upiši odgovor ili opis rješenja.";
         if (model.Status != StatusPredmeta.Novo && model.DodijeljenId == null)

@@ -13,7 +13,7 @@ public class PozivniceService
     {
         email = email.Trim().ToLowerInvariant();
         var korisnik = await _db.Korisnici.FirstOrDefaultAsync(k => k.Email.Trim().ToLower() == email);
-        if (korisnik == null) return "Aktivan korisnik s tim e-mailom nije pronađen.";
+        if (korisnik == null || korisnik.Blokiran) return "Aktivan korisnik s tim e-mailom nije pronađen.";
         if (await _db.ClanoviGrupa.AnyAsync(c => c.GrupaId == grupaId && c.KorisnikId == korisnik.Id))
             return "Korisnik je već član grupe.";
         var pozivnica = await _db.Pozivnice.FirstOrDefaultAsync(p => p.GrupaId == grupaId && p.KorisnikId == korisnik.Id);

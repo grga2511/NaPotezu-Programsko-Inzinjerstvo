@@ -49,6 +49,7 @@ namespace NaPotezu.Web.Migrations
                 });
             modelBuilder.Entity("NaPotezu.Web.Models.Korisnik", b => {
                     b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<bool>("Blokiran").ValueGeneratedOnAdd().HasColumnType("INTEGER").HasDefaultValue(false);
                     b.Property<string>("Email").IsRequired().HasColumnType("TEXT");
                     b.Property<string>("Ime").IsRequired().HasColumnType("TEXT");
                     b.Property<string>("Lozinka").IsRequired().HasColumnType("TEXT");
@@ -56,6 +57,19 @@ namespace NaPotezu.Web.Migrations
                     b.HasKey("Id");
                     b.HasIndex("Email").IsUnique();
                     b.ToTable("Korisnici");
+                });
+            modelBuilder.Entity("NaPotezu.Web.Models.ModeratorskaEvidencija", b => {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<string>("ImeKorisnika").IsRequired().HasMaxLength(100).HasColumnType("TEXT");
+                    b.Property<int?>("KorisnikId").HasColumnType("INTEGER");
+                    b.Property<DateTime>("KreiranaUtc").HasColumnType("TEXT");
+                    b.Property<int?>("ModeratorId").HasColumnType("INTEGER");
+                    b.Property<string>("Razlog").IsRequired().HasMaxLength(500).HasColumnType("TEXT");
+                    b.Property<int>("Vrsta").HasColumnType("INTEGER");
+                    b.HasKey("Id");
+                    b.HasIndex("KorisnikId");
+                    b.HasIndex("ModeratorId");
+                    b.ToTable("ModeratorskeEvidencije");
                 });
             modelBuilder.Entity("NaPotezu.Web.Models.Pozivnica", b => {
                     b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
@@ -99,6 +113,12 @@ namespace NaPotezu.Web.Migrations
             modelBuilder.Entity("NaPotezu.Web.Models.Grupa", b => {
                     b.HasOne("NaPotezu.Web.Models.Korisnik", "Administrator").WithMany().HasForeignKey("AdministratorId").OnDelete(DeleteBehavior.Cascade).IsRequired();
                     b.Navigation("Administrator");
+                });
+            modelBuilder.Entity("NaPotezu.Web.Models.ModeratorskaEvidencija", b => {
+                    b.HasOne("NaPotezu.Web.Models.Korisnik", "Korisnik").WithMany().HasForeignKey("KorisnikId").OnDelete(DeleteBehavior.SetNull);
+                    b.HasOne("NaPotezu.Web.Models.Korisnik", "Moderator").WithMany().HasForeignKey("ModeratorId").OnDelete(DeleteBehavior.SetNull);
+                    b.Navigation("Korisnik");
+                    b.Navigation("Moderator");
                 });
             modelBuilder.Entity("NaPotezu.Web.Models.Pozivnica", b => {
                     b.HasOne("NaPotezu.Web.Models.Grupa", "Grupa").WithMany().HasForeignKey("GrupaId").OnDelete(DeleteBehavior.Cascade).IsRequired();

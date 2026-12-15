@@ -1,0 +1,18 @@
+@model List<Korisnik>
+@{ ViewData["Title"] = "Moderacija"; }
+<div class="page-heading">
+    <span class="eyebrow">Sigurnost zajednice</span><h1>Moderacija korisnika</h1>
+    <p>Upozori korisnika ili blokiraj pristup uz obavezan razlog.</p>
+    <a class="button secondary-button" asp-action="Evidencija">Evidencija mjera</a>
+</div>
+<section class="panel">
+    @if (Model.Count == 0) { <p>Nema korisnika za moderaciju.</p> }
+    @foreach (var korisnik in Model)
+    {
+        <article class="list-item">
+            <div><h2>@korisnik.Ime</h2><p class="muted">@korisnik.Email</p></div>
+            @if (korisnik.Blokiran) { <span class="badge blocked">Blokiran</span> }
+            else { <a class="button" asp-action="Mjera" asp-route-id="@korisnik.Id">Odaberi mjeru</a> }
+        </article>
+    }
+</section>

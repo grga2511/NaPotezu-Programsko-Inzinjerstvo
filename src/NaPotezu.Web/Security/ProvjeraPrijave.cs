@@ -51,7 +51,7 @@ public class ProvjeraPrijave : CookieAuthenticationEvents
             korisnik = await _citanje.Dohvati(korisnikId);
         }
 
-        if (korisnik == null || verzija == null || verzija != spremljenaVerzija)
+        if (korisnik == null || korisnik.Blokiran || verzija == null || verzija != spremljenaVerzija)
         {
             context.RejectPrincipal();
             context.HttpContext.Session.Clear();

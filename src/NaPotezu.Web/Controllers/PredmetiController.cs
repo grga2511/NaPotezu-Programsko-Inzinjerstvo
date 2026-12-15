@@ -81,7 +81,7 @@ public class PredmetiController : Controller
                 DodijeljenId = predmet.DodijeljenId, Napomena = predmet.Napomena
             },
             Administratori = User.IsInRole(Uloge.Administrator)
-                ? await _db.Korisnici.Where(k => k.Uloga == Uloge.Administrator).ToListAsync()
+                ? await _db.Korisnici.Where(k => k.Uloga == Uloge.Administrator && !k.Blokiran).ToListAsync()
                 : new List<Korisnik>()
         });
     }

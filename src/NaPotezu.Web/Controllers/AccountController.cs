@@ -44,7 +44,7 @@ public class AccountController : Controller
             k => k.Email.Trim().ToLower() == email
                  && k.Lozinka == model.Password);
 
-        if (korisnik == null)
+        if (korisnik == null || korisnik.Blokiran)
         {
             ModelState.AddModelError("", "Podaci nisu ispravni.");
             return View(model);
@@ -60,7 +60,7 @@ public class AccountController : Controller
     {
         // Demo prijava nikada ne smije otvoriti račun administratora ili moderatora.
         var korisnik = await _db.Korisnici.FirstOrDefaultAsync(k =>
-            k.Email == "demo@napotezu.hr" && k.Uloga == Uloge.Korisnik);
+            k.Email == "demo@napotezu.hr" && k.Uloga == Uloge.Korisnik && !k.Blokiran);
         if (korisnik == null)
         {
             ModelState.AddModelError("", "Nema dostupnih računa za demo prijavu.");

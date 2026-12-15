@@ -1,3 +1,4 @@
+using NaPotezu.Web.Services.Moderacija;
 using NaPotezu.Web.Services.Grupe;
 using NaPotezu.Web.Services.Predmeti;
 using NaPotezu.Web.Services;
@@ -9,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 NaPotezu.Web.Services.RegistracijaRacuna.Dodaj(builder.Services);
+builder.Services.AddScoped<ModeracijaService>();
 builder.Services.AddScoped<GrupaFacade>();
 builder.Services.AddScoped<ObradaPredmetaService>();
 
