@@ -14,6 +14,15 @@ namespace NaPotezu.Web.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.11");
+            modelBuilder.Entity("NaPotezu.Web.Models.ClanGrupe", b => {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<int>("GrupaId").HasColumnType("INTEGER");
+                    b.Property<int>("KorisnikId").HasColumnType("INTEGER");
+                    b.HasKey("Id");
+                    b.HasIndex("KorisnikId");
+                    b.HasIndex("GrupaId", "KorisnikId").IsUnique();
+                    b.ToTable("ClanoviGrupa");
+                });
             modelBuilder.Entity("NaPotezu.Web.Models.Dogadaj", b => {
                     b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
                     b.Property<int>("BrojIgraca").HasColumnType("INTEGER");
@@ -29,6 +38,15 @@ namespace NaPotezu.Web.Migrations
                     b.HasIndex("Termin");
                     b.ToTable("Dogadaji");
                 });
+            modelBuilder.Entity("NaPotezu.Web.Models.Grupa", b => {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<int>("AdministratorId").HasColumnType("INTEGER");
+                    b.Property<string>("Naziv").IsRequired().HasMaxLength(80).HasColumnType("TEXT");
+                    b.Property<string>("Opis").IsRequired().HasMaxLength(500).HasColumnType("TEXT");
+                    b.HasKey("Id");
+                    b.HasIndex("AdministratorId");
+                    b.ToTable("Grupe");
+                });
             modelBuilder.Entity("NaPotezu.Web.Models.Korisnik", b => {
                     b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
                     b.Property<string>("Email").IsRequired().HasColumnType("TEXT");
@@ -38,6 +56,16 @@ namespace NaPotezu.Web.Migrations
                     b.HasKey("Id");
                     b.HasIndex("Email").IsUnique();
                     b.ToTable("Korisnici");
+                });
+            modelBuilder.Entity("NaPotezu.Web.Models.Pozivnica", b => {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<int>("GrupaId").HasColumnType("INTEGER");
+                    b.Property<int>("KorisnikId").HasColumnType("INTEGER");
+                    b.Property<int>("Status").HasColumnType("INTEGER");
+                    b.HasKey("Id");
+                    b.HasIndex("KorisnikId");
+                    b.HasIndex("GrupaId", "KorisnikId").IsUnique();
+                    b.ToTable("Pozivnice");
                 });
             modelBuilder.Entity("NaPotezu.Web.Models.Predmet", b => {
                     b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
@@ -58,9 +86,25 @@ namespace NaPotezu.Web.Migrations
                     b.HasIndex("Status");
                     b.ToTable("Predmeti");
                 });
+            modelBuilder.Entity("NaPotezu.Web.Models.ClanGrupe", b => {
+                    b.HasOne("NaPotezu.Web.Models.Grupa", "Grupa").WithMany().HasForeignKey("GrupaId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("NaPotezu.Web.Models.Korisnik", "Korisnik").WithMany().HasForeignKey("KorisnikId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.Navigation("Grupa");
+                    b.Navigation("Korisnik");
+                });
             modelBuilder.Entity("NaPotezu.Web.Models.Dogadaj", b => {
                     b.HasOne("NaPotezu.Web.Models.Korisnik", "Organizator").WithMany().HasForeignKey("OrganizatorId").OnDelete(DeleteBehavior.Cascade).IsRequired();
                     b.Navigation("Organizator");
+                });
+            modelBuilder.Entity("NaPotezu.Web.Models.Grupa", b => {
+                    b.HasOne("NaPotezu.Web.Models.Korisnik", "Administrator").WithMany().HasForeignKey("AdministratorId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.Navigation("Administrator");
+                });
+            modelBuilder.Entity("NaPotezu.Web.Models.Pozivnica", b => {
+                    b.HasOne("NaPotezu.Web.Models.Grupa", "Grupa").WithMany().HasForeignKey("GrupaId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("NaPotezu.Web.Models.Korisnik", "Korisnik").WithMany().HasForeignKey("KorisnikId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.Navigation("Grupa");
+                    b.Navigation("Korisnik");
                 });
             modelBuilder.Entity("NaPotezu.Web.Models.Predmet", b => {
                     b.HasOne("NaPotezu.Web.Models.Korisnik", "Autor").WithMany().HasForeignKey("AutorId").OnDelete(DeleteBehavior.SetNull);

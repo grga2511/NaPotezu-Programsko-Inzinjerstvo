@@ -1,0 +1,35 @@
+@model GrupePregledModel
+@{ ViewData["Title"] = "Moje grupe"; }
+<div class="page-heading">
+    <span class="eyebrow">Društvo za igranje</span><h1>Moje grupe</h1>
+    <p>Stvori grupu ili prihvati pozivnicu prijatelja.</p>
+    <a class="button" asp-action="Create">Stvori grupu</a>
+</div>
+@if (TempData["Poruka"] is string poruka) { <p class="message" role="status">@poruka</p> }
+@if (Model.Pozivnice.Count > 0)
+{
+    <section class="panel section-gap">
+        <h2>Primljene pozivnice</h2>
+        @foreach (var pozivnica in Model.Pozivnice)
+        {
+            <article class="list-item">
+                <div><h3>@pozivnica.Grupa?.Naziv</h3><p>@pozivnica.Grupa?.Opis</p></div>
+                <form asp-action="Odgovori" method="post" class="inline-actions">
+                    <input type="hidden" name="id" value="@pozivnica.Id" />
+                    <button name="prihvati" value="true" type="submit">Prihvati</button>
+                    <button name="prihvati" value="false" type="submit" class="secondary-button">Odbij</button>
+                </form>
+            </article>
+        }
+    </section>
+}
+<div class="events-grid">
+    @foreach (var grupa in Model.Grupe)
+    {
+        <article class="panel">
+            <h2>@grupa.Naziv</h2><p>@grupa.Opis</p>
+            <a asp-action="Details" asp-route-id="@grupa.Id" class="button">Otvori grupu</a>
+        </article>
+    }
+</div>
+@if (Model.Grupe.Count == 0) { <p class="empty">Još nisi član nijedne grupe.</p> }

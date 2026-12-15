@@ -1,3 +1,4 @@
+using NaPotezu.Web.Services.Grupe;
 using NaPotezu.Web.Services.Predmeti;
 using NaPotezu.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -8,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 NaPotezu.Web.Services.RegistracijaRacuna.Dodaj(builder.Services);
+builder.Services.AddScoped<GrupaFacade>();
 builder.Services.AddScoped<ObradaPredmetaService>();
 
 builder.Services.AddMemoryCache();
