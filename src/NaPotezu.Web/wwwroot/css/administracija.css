@@ -1,0 +1,35 @@
+/* Novi ekrani koriste iste boje i kartice kao postojeći dio aplikacije. */
+select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #bccbc5;
+    border-radius: 5px;
+    background: #fdfefd;
+    color: #233947;
+    font: inherit;
+}
+.toolbar, .inline-actions, .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+.toolbar { padding-bottom: 20px; }
+.toolbar label { margin-top: 0; }
+.toolbar button, .inline-actions button { margin-top: 0; }
+.list-item { padding: 20px 0; border-top: 1px solid #dde3dc; }
+.list-item h2 { font-size: 20px; }
+.list-item p:last-child { margin-bottom: 0; }
+.list-item .badge { margin-bottom: 8px; }
+.section-gap { margin-top: 24px; margin-bottom: 24px; }
+.blocked { color: #8d2934; background: #fbebed; }
+.empty { padding: 20px 0; color: #64736e; }
+.preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+dt { font-weight: 600; }
+dd { margin: 0 0 14px; }
+select:focus-visible, textarea:focus-visible { outline: 3px solid #d49b3f; outline-offset: 3px; }
+@media (max-width: 700px) {
+    .toolbar { align-items: stretch; flex-direction: column; }
+    .list-item { align-items: flex-start; }
+}

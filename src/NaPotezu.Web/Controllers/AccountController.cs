@@ -58,7 +58,9 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Demo(string? returnUrl)
     {
-        var korisnik = await _db.Korisnici.OrderBy(k => k.Id).FirstOrDefaultAsync();
+        // Demo prijava nikada ne smije otvoriti račun administratora ili moderatora.
+        var korisnik = await _db.Korisnici.FirstOrDefaultAsync(k =>
+            k.Email == "demo@napotezu.hr" && k.Uloga == Uloge.Korisnik);
         if (korisnik == null)
         {
             ModelState.AddModelError("", "Nema dostupnih računa za demo prijavu.");
@@ -84,7 +86,8 @@ public class AccountController : Controller
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, korisnik.Id.ToString()),
-            new Claim(ClaimTypes.Name, korisnik.Ime)
+            new Claim(ClaimTypes.Name, korisnik.Ime),
+            new Claim(ClaimTypes.Role, korisnik.Uloga)
         };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -101,5 +104,12 @@ public class AccountController : Controller
         }
 
         return RedirectToAction("Index", "Events");
+    }
+
+    [HttpGet]
+    public IActionResult AccessDenied()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
     }
 }

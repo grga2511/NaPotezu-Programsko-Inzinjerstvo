@@ -6,6 +6,7 @@
 	<title>@ViewData["Title"] - NaPotezu</title>
 	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/administracija.css" asp-append-version="true" />
 </head>
 <body>
 	<header>
@@ -15,8 +16,10 @@
 				@if (User.Identity?.IsAuthenticated == true)
 				{
 					<a asp-controller="Events" asp-action="Index">Događaji</a>
+					<a asp-controller="EventFilter" asp-action="Index">Filtriraj događaje</a>
 					<a asp-controller="Search" asp-action="Index">Pretraga korisnika</a>
 					<a asp-controller="Profile" asp-action="Index">Moj profil</a>
+					<a asp-controller="Predmeti" asp-action="Index">Prijave i podrška</a>
 					<form asp-controller="Account" asp-action="Logout" method="post">
 						<button type="submit" class="secondary-button">Odjavi se</button>
 					</form>

@@ -33,6 +33,10 @@ public class BrisanjeRacunaService
         {
             return "Lozinka nije ispravna.";
         }
+        if (korisnik.Uloga == NaPotezu.Web.Models.Uloge.Administrator)
+        {
+            return "Administratorski račun može obrisati drugi administrator kroz administraciju.";
+        }
         if (!await _brisanje.Obrisi(id))
         {
             return "Korisnički račun više ne postoji.";

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Caching.Memory;
 using NaPotezu.Web.Data;
+using NaPotezu.Web.Models;
 
 namespace NaPotezu.Web.Security;
 
@@ -44,17 +45,31 @@ public class ProvjeraPrijave : CookieAuthenticationEvents
         string? id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
         string? verzija = context.Principal?.FindFirstValue("VerzijaPrijave");
         string? spremljenaVerzija = _cache.Get<string>("prijava-" + id);
-        bool postojiKorisnik = false;
+        Korisnik? korisnik = null;
         if (int.TryParse(id, out int korisnikId))
         {
-            postojiKorisnik = await _citanje.Dohvati(korisnikId) != null;
+            korisnik = await _citanje.Dohvati(korisnikId);
         }
 
-        if (!postojiKorisnik || verzija == null || verzija != spremljenaVerzija)
+        if (korisnik == null || verzija == null || verzija != spremljenaVerzija)
         {
             context.RejectPrincipal();
             context.HttpContext.Session.Clear();
             await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return;
+        }
+        // Ovlasti čitamo iz baze; stari kolačić ne zadržava promijenjenu ulogu.
+        if (context.Principal?.FindFirstValue(ClaimTypes.Role) != korisnik.Uloga ||
+            context.Principal?.Identity?.Name != korisnik.Ime)
+        {
+            var identity = new ClaimsIdentity(context.Principal!.Claims,
+                CookieAuthenticationDefaults.AuthenticationScheme);
+            foreach (var claim in identity.FindAll(ClaimTypes.Role).Concat(identity.FindAll(ClaimTypes.Name)).ToList())
+                identity.RemoveClaim(claim);
+            identity.AddClaim(new Claim(ClaimTypes.Role, korisnik.Uloga));
+            identity.AddClaim(new Claim(ClaimTypes.Name, korisnik.Ime));
+            context.ReplacePrincipal(new ClaimsPrincipal(identity));
+            context.ShouldRenew = true;
         }
     }
 }

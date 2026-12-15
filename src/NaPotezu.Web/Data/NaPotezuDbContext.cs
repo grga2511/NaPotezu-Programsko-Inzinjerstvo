@@ -13,10 +13,12 @@ public class NaPotezuDbContext : DbContext
     public DbSet<Korisnik> Korisnici => Set<Korisnik>();
 
     public DbSet<Dogadaj> Dogadaji => Set<Dogadaj>();
+    public DbSet<Predmet> Predmeti => Set<Predmet>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
+        MapiranjePredmeta.Dodaj(b);
 
         b.Entity<Korisnik>()
             .HasIndex(k => k.Email)
