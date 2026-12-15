@@ -20,6 +20,10 @@ PoljePretrage[] polja = { new PoljeImena(), new PoljeEmaila() };
 await ProvjerePretrage.Pokreni(new TestnaPretraga(polja));
 await ProvjerePretrage.ProvjeriPolja();
 
+// Filtriranje događaja ima vlastito testno spremište, iz istog razloga.
+await ProvjereFiltra.Pokreni(new TestnoFiltriranje());
+await ProvjereFiltra.ProvjeriObrasce();
+
 // D i L: isti servisi rade s testnom implementacijom sučelja i sa stvarnim SQLiteom.
 var testnaBaza = new TestnaBaza();
 await ProvjereServisa.Pokreni(testnaBaza, testnaBaza, testnaBaza);
@@ -34,6 +38,10 @@ PocetniPodaci.Napuni(db);
 // D i L: iste provjere pretrage prolaze i nad stvarnim SQLiteom.
 // Pokrećemo ih prije provjera računa, koje kasnije mijenjaju i brišu podatke.
 await ProvjerePretrage.Pokreni(new PretragaKorisnikaBaza(db, polja));
+
+// D i L: iste provjere filtriranja prolaze i nad stvarnim SQLiteom.
+// Pokrećemo ih prije provjera računa, jer brisanje računa briše i njegove događaje.
+await ProvjereFiltra.Pokreni(new DogadajiBaza(db));
 
 var stvarnaBaza = new KorisniciBaza(db);
 await ProvjereServisa.Pokreni(stvarnaBaza, stvarnaBaza, stvarnaBaza);
