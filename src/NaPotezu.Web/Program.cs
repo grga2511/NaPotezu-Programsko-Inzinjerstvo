@@ -10,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 NaPotezu.Web.Services.RegistracijaRacuna.Dodaj(builder.Services);
+builder.Services.AddScoped<AdministratorskoBrisanjeService>();
 builder.Services.AddScoped<ModeracijaService>();
 builder.Services.AddScoped<GrupaFacade>();
 builder.Services.AddScoped<ObradaPredmetaService>();

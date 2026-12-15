@@ -19,6 +19,10 @@
 					<a asp-controller="EventFilter" asp-action="Index">Filtriraj događaje</a>
 					<a asp-controller="Search" asp-action="Index">Pretraga korisnika</a>
 					<a asp-controller="Profile" asp-action="Index">Moj profil</a>
+					@if (User.IsInRole(Uloge.Administrator))
+					{
+						<a asp-controller="Administracija" asp-action="Index">Korisnici</a>
+					}
 					<a asp-controller="Moderacija" asp-action="MojeMjere">Moja upozorenja</a>
 					@if (User.IsInRole(Uloge.Moderator) || User.IsInRole(Uloge.Administrator))
 					{

@@ -1,0 +1,16 @@
+@model List<Korisnik>
+@{ ViewData["Title"] = "Administracija korisnika"; }
+<div class="page-heading">
+    <span class="eyebrow">Administracija</span><h1>Korisnički računi</h1>
+    <p>Trajno brisanje računa dostupno je samo administratoru aplikacije.</p>
+</div>
+@if (TempData["Poruka"] is string poruka) { <p class="message" role="status">@poruka</p> }
+<section class="panel">
+    @foreach (var korisnik in Model)
+    {
+        <article class="list-item">
+            <div><h2>@korisnik.Ime</h2><p class="muted">@korisnik.Email · @korisnik.Uloga @(korisnik.Blokiran ? "· blokiran" : "")</p></div>
+            <a asp-action="Obrisi" asp-route-id="@korisnik.Id" class="button danger-button">Obriši račun</a>
+        </article>
+    }
+</section>

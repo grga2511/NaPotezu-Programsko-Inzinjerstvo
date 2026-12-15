@@ -1,0 +1,19 @@
+@model BrisanjeKorisnikaModel
+@{ ViewData["Title"] = "Brisanje korisnika"; }
+<section class="panel danger-panel form-panel">
+    <h1>Obriši korisnika</h1>
+    <h2>@Model.Ime</h2><p>@Model.Email</p>
+    <div class="warning-box">
+        <p>Brisanje je trajno. Izbrisat će se račun, njegova članstva i pozivnice.</p>
+        <p>Povezani događaji koji će se izbrisati: <strong>@Model.BrojDogadaja</strong>.<br />
+            Grupe kojima upravlja i koje će se izbrisati: <strong>@Model.BrojGrupa</strong>.</p>
+        <p>Prijave, zahtjevi za podršku i moderatorska evidencija ostaju bez poveznice na obrisani račun.</p>
+    </div>
+    <form method="post">
+        <div asp-validation-summary="All" class="error"></div>
+        <input type="hidden" name="id" value="@Model.Id" />
+        <label class="show-password"><input asp-for="Potvrda" /> Potvrđujem brisanje računa i povezanih podataka.</label>
+        <button type="submit" class="danger-button">Trajno obriši</button>
+        <a asp-action="Index">Odustani</a>
+    </form>
+</section>
