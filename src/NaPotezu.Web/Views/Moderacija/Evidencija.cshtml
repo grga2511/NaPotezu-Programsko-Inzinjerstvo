@@ -1,0 +1,18 @@
+@model List<ModeratorskaEvidencija>
+@{ ViewData["Title"] = "Evidencija moderacije"; }
+<a asp-action="Index">← Moderacija</a>
+<h1>Evidencija mjera</h1>
+@if (TempData["Poruka"] is string poruka) { <p class="message" role="status">@poruka</p> }
+<section class="panel">
+    @if (Model.Count == 0) { <p>Još nema izrečenih mjera.</p> }
+    @foreach (var mjera in Model)
+    {
+        <article class="list-item">
+            <div>
+                <span class="badge">@mjera.Vrsta</span><h2>@mjera.ImeKorisnika</h2>
+                <p class="preserve-lines">@mjera.Razlog</p>
+                <p class="muted">@mjera.KreiranaUtc.ToLocalTime().ToString("dd.MM.yyyy. HH:mm") · @(mjera.Moderator?.Ime ?? "Obrisan moderator")</p>
+            </div>
+        </article>
+    }
+</section>

@@ -1,0 +1,11 @@
+@model GrupaFormModel
+@{ ViewData["Title"] = "Nova grupa"; }
+<section class="panel form-panel">
+    <h1>Stvori grupu</h1>
+    <p>Ti postaješ administrator ove grupe i možeš pozivati druge korisnike.</p>
+    <form method="post">
+        <partial name="_GrupaPolja" model="Model" />
+        <button type="submit">Stvori grupu</button>
+        <a asp-action="Index">Odustani</a>
+    </form>
+</section>

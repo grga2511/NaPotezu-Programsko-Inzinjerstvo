@@ -1,0 +1,14 @@
+@model List<ModeratorskaEvidencija>
+@{ ViewData["Title"] = "Moja upozorenja"; }
+<h1>Moja upozorenja</h1>
+<p>Ovdje možeš pročitati poruke moderatora vezane uz svoj račun.</p>
+<section class="panel">
+    @if (Model.Count == 0) { <p>Nemaš upozorenja.</p> }
+    @foreach (var mjera in Model)
+    {
+        <article class="list-item">
+            <div><span class="badge">@mjera.Vrsta</span><p class="preserve-lines">@mjera.Razlog</p>
+                <p class="muted">@mjera.KreiranaUtc.ToLocalTime().ToString("dd.MM.yyyy. HH:mm")</p></div>
+        </article>
+    }
+</section>

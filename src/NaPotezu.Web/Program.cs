@@ -1,3 +1,7 @@
+using NaPotezu.Web.Services.Moderacija;
+using NaPotezu.Web.Services.Grupe;
+using NaPotezu.Web.Services.Predmeti;
+using NaPotezu.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using NaPotezu.Web.Data;
@@ -6,6 +10,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 NaPotezu.Web.Services.RegistracijaRacuna.Dodaj(builder.Services);
+builder.Services.AddScoped<AdministratorskoBrisanjeService>();
+builder.Services.AddScoped<ModeracijaService>();
+builder.Services.AddScoped<GrupaFacade>();
+builder.Services.AddScoped<ObradaPredmetaService>();
+
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<NaPotezu.Web.Security.ProvjeraPrijave>();
 builder.Services.AddDistributedMemoryCache();
@@ -23,6 +32,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
         options.EventsType = typeof(NaPotezu.Web.Security.ProvjeraPrijave);
         options.Cookie.Name = "NaPotezu.Auth";
         options.Cookie.HttpOnly = true;
@@ -34,15 +44,18 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization();
 
-builder.Services.AddDbContext<NaPotezuDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("Default")
-                      ?? "Data Source=napotezu.db"));
+// Postojeću bazu uvijek tražimo u mapi web projekta.
+string putanjaBaze = Path.Combine(builder.Environment.ContentRootPath, "napotezu.db");
+string vezaBaze = builder.Configuration.GetConnectionString("Default")
+    ?? "Data Source=" + putanjaBaze;
+builder.Services.AddDbContext<NaPotezuDbContext>(options => options.UseSqlite(vezaBaze));
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<NaPotezuDbContext>();
+    UskladivanjeMigracija.Pokreni(db);
     bool novaBaza = !db.Database.GetAppliedMigrations().Any();
     db.Database.Migrate();
     PocetniPodaci.Napuni(db, novaBaza);

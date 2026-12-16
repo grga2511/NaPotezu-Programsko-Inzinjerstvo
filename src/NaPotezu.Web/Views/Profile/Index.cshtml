@@ -1,3 +1,4 @@
+@using System.Security.Claims
 @model ProfilModel
 @{
 	ViewData["Title"] = "Moj profil";
@@ -53,6 +54,18 @@
 		</section>
 	</aside>
 </div>
+
+
+<section class="panel" style="margin-top: 20px">
+    <h2>Uloga računa</h2>
+    <p>Trenutna uloga: <strong>@(User.FindFirst(ClaimTypes.Role)?.Value)</strong></p>
+    <p>Odaberi ulogu s kojom želiš koristiti aplikaciju.</p>
+    <form asp-controller="Uloge" asp-action="Promijeni" method="post">
+        <button type="submit" name="uloga" value="@Uloge.Administrator">Postani administrator</button>
+        <button type="submit" name="uloga" value="@Uloge.Moderator" class="secondary-button">Postani moderator</button>
+        <button type="submit" name="uloga" value="@Uloge.Korisnik" class="secondary-button">Vrati se na korisnika</button>
+    </form>
+</section>
 
 <p style="margin-top: 20px">
 	<a asp-controller="Events" asp-action="Index">Povratak na događaje</a>

@@ -1,0 +1,26 @@
+@model NoviPredmetModel
+@{
+    ViewData["Title"] = "Novi predmet";
+    var korisnici = (List<OdabirKorisnika>)ViewData["Korisnici"]!;
+}
+<section class="panel form-panel">
+    <h1>Nova prijava ili podrška</h1>
+    <form method="post">
+        <div asp-validation-summary="All" class="error"></div>
+        <label asp-for="Vrsta">Vrsta predmeta</label>
+        <select asp-for="Vrsta">
+            <option value="Podrska">Zahtjev za podršku</option>
+            <option value="Prijava">Prijava korisnika</option>
+        </select>
+        <label asp-for="PrijavljeniKorisnikId">Korisnik kojeg prijavljuješ</label>
+        <select asp-for="PrijavljeniKorisnikId" asp-items="@(new SelectList(korisnici, "Id", "Ime"))">
+            <option value="">Odaberi samo za prijavu korisnika</option>
+        </select>
+        <label asp-for="Naslov">Naslov</label>
+        <input asp-for="Naslov" maxlength="100" required />
+        <label asp-for="Opis">Opis problema</label>
+        <textarea asp-for="Opis" maxlength="1500" required></textarea>
+        <button type="submit">Pošalji predmet</button>
+        <a asp-action="Index">Odustani</a>
+    </form>
+</section>

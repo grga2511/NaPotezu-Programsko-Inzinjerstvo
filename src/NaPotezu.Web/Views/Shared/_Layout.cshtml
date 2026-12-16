@@ -6,6 +6,7 @@
 	<title>@ViewData["Title"] - NaPotezu</title>
 	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/administracija.css" asp-append-version="true" />
 </head>
 <body>
 	<header>
@@ -18,6 +19,17 @@
 					<a asp-controller="EventFilter" asp-action="Index">Filtriraj događaje</a>
 					<a asp-controller="Search" asp-action="Index">Pretraga korisnika</a>
 					<a asp-controller="Profile" asp-action="Index">Moj profil</a>
+					@if (User.IsInRole(Uloge.Administrator))
+					{
+						<a asp-controller="Administracija" asp-action="Index">Korisnici</a>
+					}
+					<a asp-controller="Moderacija" asp-action="MojeMjere">Moja upozorenja</a>
+					@if (User.IsInRole(Uloge.Moderator) || User.IsInRole(Uloge.Administrator))
+					{
+						<a asp-controller="Moderacija" asp-action="Index">Moderacija</a>
+					}
+					<a asp-controller="Grupe" asp-action="Index">Grupe</a>
+					<a asp-controller="Predmeti" asp-action="Index">Prijave i podrška</a>
 					<form asp-controller="Account" asp-action="Logout" method="post">
 						<button type="submit" class="secondary-button">Odjavi se</button>
 					</form>

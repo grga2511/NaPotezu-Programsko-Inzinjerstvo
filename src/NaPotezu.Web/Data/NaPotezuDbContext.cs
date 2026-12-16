@@ -13,10 +13,18 @@ public class NaPotezuDbContext : DbContext
     public DbSet<Korisnik> Korisnici => Set<Korisnik>();
 
     public DbSet<Dogadaj> Dogadaji => Set<Dogadaj>();
+    public DbSet<ModeratorskaEvidencija> ModeratorskeEvidencije => Set<ModeratorskaEvidencija>();
+    public DbSet<Grupa> Grupe => Set<Grupa>();
+    public DbSet<ClanGrupe> ClanoviGrupa => Set<ClanGrupe>();
+    public DbSet<Pozivnica> Pozivnice => Set<Pozivnica>();
+    public DbSet<Predmet> Predmeti => Set<Predmet>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
+        MapiranjeModeracije.Dodaj(b);
+        MapiranjeGrupa.Dodaj(b);
+        MapiranjePredmeta.Dodaj(b);
 
         b.Entity<Korisnik>()
             .HasIndex(k => k.Email)

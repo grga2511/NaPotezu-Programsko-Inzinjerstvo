@@ -1,0 +1,34 @@
+@model GrupaDetaljiModel
+@{ ViewData["Title"] = Model.Grupa.Naziv; }
+<a asp-action="Index">← Moje grupe</a>
+<div class="page-heading">
+    <span class="eyebrow">@(Model.JeAdministrator ? "Administrator grupe" : "Član grupe")</span>
+    <h1>@Model.Grupa.Naziv</h1><p class="preserve-lines">@Model.Grupa.Opis</p>
+    @if (Model.JeAdministrator) { <a class="button" asp-action="Edit" asp-route-id="@Model.Grupa.Id">Uredi podatke</a> }
+</div>
+@if (TempData["Poruka"] is string poruka) { <p class="message" role="status">@poruka</p> }
+<div class="account-grid">
+    <section class="panel">
+        <h2>Članovi (@Model.Clanovi.Count)</h2>
+        @foreach (var clan in Model.Clanovi)
+        {
+            <p>@clan.Korisnik?.Ime @(clan.KorisnikId == Model.Grupa.AdministratorId ? "· administrator grupe" : "")</p>
+        }
+    </section>
+    @if (Model.JeAdministrator)
+    {
+        <section class="panel">
+            <h2>Pozovi korisnika</h2>
+            <p>Pozivnica će se prikazati u korisnikovom izborniku „Grupe”.</p>
+            <form asp-action="Pozovi" method="post">
+                <input type="hidden" name="GrupaId" value="@Model.Grupa.Id" />
+                <label for="Email">E-mail postojećeg korisnika</label>
+                <input type="email" id="Email" name="Email" required maxlength="254" />
+                <button type="submit">Pošalji pozivnicu</button>
+            </form>
+            <h3 class="section-gap">Čekaju odgovor</h3>
+            @if (Model.Pozivnice.Count == 0) { <p class="muted">Nema neodgovorenih pozivnica.</p> }
+            @foreach (var pozivnica in Model.Pozivnice) { <p>@pozivnica.Korisnik?.Ime</p> }
+        </section>
+    }
+</div>

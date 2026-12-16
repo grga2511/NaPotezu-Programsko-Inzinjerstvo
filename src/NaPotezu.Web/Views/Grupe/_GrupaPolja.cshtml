@@ -1,0 +1,6 @@
+@model GrupaFormModel
+<div asp-validation-summary="All" class="error"></div>
+<label asp-for="Naziv">Naziv grupe</label>
+<input asp-for="Naziv" required maxlength="80" />
+<label asp-for="Opis">Opis grupe</label>
+<textarea asp-for="Opis" maxlength="500"></textarea>

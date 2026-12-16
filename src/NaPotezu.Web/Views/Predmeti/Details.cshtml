@@ -1,0 +1,48 @@
+@model PredmetDetaljiModel
+@{ ViewData["Title"] = Model.Predmet.Naslov; }
+<a asp-action="Index">← Prijave i podrška</a>
+<div class="page-heading">
+    <span class="eyebrow">Predmet #@Model.Predmet.Id · @Model.Predmet.Vrsta</span>
+    <h1>@Model.Predmet.Naslov</h1>
+</div>
+@if (TempData["Poruka"] is string poruka) { <p class="message" role="status">@poruka</p> }
+<div class="account-grid">
+    <section class="panel">
+        <h2>Opis predmeta</h2>
+        <p class="preserve-lines">@Model.Predmet.Opis</p>
+        <dl>
+            <dt>Pošiljatelj</dt><dd>@(Model.Predmet.Autor?.Ime ?? "Obrisan korisnik")</dd>
+            <dt>Poslano</dt><dd>@Model.Predmet.KreiranUtc.ToLocalTime().ToString("dd.MM.yyyy. HH:mm")</dd>
+            <dt>Prijavljeni korisnik</dt><dd>@(Model.Predmet.PrijavljeniKorisnik?.Ime ?? "—")</dd>
+            <dt>Dodijeljeno</dt><dd>@(Model.Predmet.Dodijeljen?.Ime ?? "Nije dodijeljeno")</dd>
+        </dl>
+        @if (!User.IsInRole(Uloge.Administrator))
+        {
+            <p><strong>Status:</strong> @(Model.Predmet.Status == StatusPredmeta.UObradi ? "U obradi" : Model.Predmet.Status == StatusPredmeta.Rijeseno ? "Riješeno" : "Novo")</p>
+            <h2>Odgovor administratora</h2>
+            <p class="preserve-lines">@(string.IsNullOrEmpty(Model.Predmet.Napomena) ? "Odgovor još nije upisan." : Model.Predmet.Napomena)</p>
+        }
+    </section>
+    @if (User.IsInRole(Uloge.Administrator))
+    {
+        <section class="panel">
+            <h2>Obrada predmeta</h2>
+            <form asp-action="Spremi" method="post">
+                <input asp-for="Obrada.Id" type="hidden" />
+                <label asp-for="Obrada.Status">Status</label>
+                <select asp-for="Obrada.Status">
+                    <option value="Novo">Novo</option><option value="UObradi">U obradi</option><option value="Rijeseno">Riješeno</option>
+                </select>
+                <label asp-for="Obrada.Prioritet">Prioritet</label>
+                <select asp-for="Obrada.Prioritet" asp-items="Html.GetEnumSelectList<PrioritetPredmeta>()"></select>
+                <label asp-for="Obrada.DodijeljenId">Administrator</label>
+                <select asp-for="Obrada.DodijeljenId" asp-items="@(new SelectList(Model.Administratori, "Id", "Ime"))">
+                    <option value="">Nije dodijeljeno</option>
+                </select>
+                <label asp-for="Obrada.Napomena">Odgovor / rješenje (vidljivo pošiljatelju)</label>
+                <textarea asp-for="Obrada.Napomena" maxlength="1000"></textarea>
+                <button type="submit">Spremi obradu</button>
+            </form>
+        </section>
+    }
+</div>

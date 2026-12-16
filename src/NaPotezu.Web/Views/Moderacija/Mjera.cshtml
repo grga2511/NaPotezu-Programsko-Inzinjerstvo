@@ -1,0 +1,16 @@
+@model MjeraModel
+@{ ViewData["Title"] = "Moderatorska mjera"; }
+<section class="panel form-panel">
+    <h1>Mjera za korisnika @ViewData["Korisnik"]</h1>
+    <p>Upozorenje je vidljivo u korisnikovim porukama. Blokada prekida pristup aplikaciji.</p>
+    <form method="post">
+        <div asp-validation-summary="All" class="error"></div>
+        <input asp-for="KorisnikId" type="hidden" />
+        <label asp-for="Vrsta">Mjera</label>
+        <select asp-for="Vrsta" asp-items="Html.GetEnumSelectList<VrstaMjere>()"></select>
+        <label asp-for="Razlog">Razlog</label>
+        <textarea asp-for="Razlog" required maxlength="500"></textarea>
+        <button type="submit">Primijeni mjeru</button>
+        <a asp-action="Index">Odustani</a>
+    </form>
+</section>

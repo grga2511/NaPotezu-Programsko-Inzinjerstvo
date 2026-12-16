@@ -1,0 +1,10 @@
+@model GrupaFormModel
+@{ ViewData["Title"] = "Uređivanje grupe"; }
+<section class="panel form-panel">
+    <h1>Uredi grupu</h1>
+    <form method="post">
+        <partial name="_GrupaPolja" model="Model" />
+        <button type="submit">Spremi podatke</button>
+        <a asp-action="Details" asp-route-id="@Context.Request.RouteValues["id"]">Odustani</a>
+    </form>
+</section>
