@@ -16,7 +16,7 @@ public class ModeracijaService
         _cache = cache;
     }
 
-    public async Task<string?> Primijeni(MjeraModel model, int moderatorId)
+    public virtual async Task<string?> Primijeni(MjeraModel model, int moderatorId)
     {
         var moderator = await _db.Korisnici.FindAsync(moderatorId);
         if (moderator == null || moderator.Blokiran ||

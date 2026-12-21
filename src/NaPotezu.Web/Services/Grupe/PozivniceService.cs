@@ -9,7 +9,7 @@ public class PozivniceService
     private readonly NaPotezuDbContext _db;
     public PozivniceService(NaPotezuDbContext db) { _db = db; }
 
-    public async Task<string?> Pozovi(int grupaId, string email)
+    public virtual async Task<string?> Pozovi(int grupaId, string email)
     {
         email = email.Trim().ToLowerInvariant();
         var korisnik = await _db.Korisnici.FirstOrDefaultAsync(k => k.Email.Trim().ToLower() == email);
@@ -25,7 +25,7 @@ public class PozivniceService
         return null;
     }
 
-    public async Task<string?> Odgovori(int id, int korisnikId, bool prihvati)
+    public virtual async Task<string?> Odgovori(int id, int korisnikId, bool prihvati)
     {
         using var transakcija = await _db.Database.BeginTransactionAsync();
         var pozivnica = await _db.Pozivnice.FirstOrDefaultAsync(p => p.Id == id && p.KorisnikId == korisnikId);
