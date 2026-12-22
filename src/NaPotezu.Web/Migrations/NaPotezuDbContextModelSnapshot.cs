@@ -100,6 +100,16 @@ namespace NaPotezu.Web.Migrations
                     b.HasIndex("Status");
                     b.ToTable("Predmeti");
                 });
+            modelBuilder.Entity("NaPotezu.Web.Models.SudionikDogadaja", b => {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<int>("DogadajId").HasColumnType("INTEGER");
+                    b.Property<int>("KorisnikId").HasColumnType("INTEGER");
+                    b.Property<int>("Status").HasColumnType("INTEGER");
+                    b.HasKey("Id");
+                    b.HasIndex("KorisnikId");
+                    b.HasIndex("DogadajId", "KorisnikId").IsUnique();
+                    b.ToTable("SudioniciDogadaja");
+                });
             modelBuilder.Entity("NaPotezu.Web.Models.ClanGrupe", b => {
                     b.HasOne("NaPotezu.Web.Models.Grupa", "Grupa").WithMany().HasForeignKey("GrupaId").OnDelete(DeleteBehavior.Cascade).IsRequired();
                     b.HasOne("NaPotezu.Web.Models.Korisnik", "Korisnik").WithMany().HasForeignKey("KorisnikId").OnDelete(DeleteBehavior.Cascade).IsRequired();
@@ -133,6 +143,12 @@ namespace NaPotezu.Web.Migrations
                     b.Navigation("Autor");
                     b.Navigation("Dodijeljen");
                     b.Navigation("PrijavljeniKorisnik");
+                });
+            modelBuilder.Entity("NaPotezu.Web.Models.SudionikDogadaja", b => {
+                    b.HasOne("NaPotezu.Web.Models.Dogadaj", "Dogadaj").WithMany().HasForeignKey("DogadajId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("NaPotezu.Web.Models.Korisnik", "Korisnik").WithMany().HasForeignKey("KorisnikId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.Navigation("Dogadaj");
+                    b.Navigation("Korisnik");
                 });
 #pragma warning restore 612, 618
         }

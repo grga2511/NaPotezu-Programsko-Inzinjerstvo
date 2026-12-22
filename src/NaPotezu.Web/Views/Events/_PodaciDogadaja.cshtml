@@ -1,0 +1,17 @@
+@model PodaciDogadajaModel
+
+<label asp-for="Lokacija">Lokacija:</label>
+<input asp-for="Lokacija" type="text" />
+<span asp-validation-for="Lokacija" class="error"></span>
+
+<label asp-for="Termin">Vrijeme održavanja:</label>
+<input asp-for="Termin" type="datetime-local" />
+<span asp-validation-for="Termin" class="error"></span>
+
+<label asp-for="MaxIgraca">@ViewData["OznakaMaxIgraca"]</label>
+<input asp-for="MaxIgraca" type="number" min="1" max="100" />
+<span asp-validation-for="MaxIgraca" class="error"></span>
+
+<label asp-for="Opis">@ViewData["OznakaOpisa"]</label>
+<textarea asp-for="Opis" rows="4"></textarea>
+<span asp-validation-for="Opis" class="error"></span>

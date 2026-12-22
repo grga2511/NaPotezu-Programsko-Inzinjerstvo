@@ -49,6 +49,7 @@ string putanjaBaze = Path.Combine(builder.Environment.ContentRootPath, "napotezu
 string vezaBaze = builder.Configuration.GetConnectionString("Default")
     ?? "Data Source=" + putanjaBaze;
 builder.Services.AddDbContext<NaPotezuDbContext>(options => options.UseSqlite(vezaBaze));
+NaPotezu.Web.Services.UpravljanjeDogadajima.RegistracijaDogadaja.Dodaj(builder.Services);
 
 var app = builder.Build();
 

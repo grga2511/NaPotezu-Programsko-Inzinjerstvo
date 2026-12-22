@@ -22,11 +22,20 @@
         Organizator si ovog događaja.
         <a asp-action="Edit" asp-route-id="@Model.Id">Uredi događaj</a>
     </p>
-}
-
-@if (Model.JeOrganizator)
-{
     <p id="participation-status"><strong>Kao organizator računaš se među igračima.</strong></p>
+    <partial name="_SudioniciDogadaja" model='ViewData["Sudionici"]' />
+}
+else if (ViewData["Sudionici"] is SudioniciDogadajaModel { MojStatus: StatusSudionika.Uklonjen })
+{
+    <p id="participation-status"><strong>Organizator te uklonio s ovog događaja.</strong></p>
+}
+else if (ViewData["Sudionici"] is SudioniciDogadajaModel { MojStatus: StatusSudionika.Pozvan })
+{
+    <p id="participation-status"><strong>Organizator te pozvao na ovaj događaj.</strong></p>
+    <form asp-action="OdgovoriNaPozivnicu" asp-route-id="@Model.Id" method="post" class="inline-actions">
+        <button name="prihvati" value="true" type="submit">Prihvati pozivnicu</button>
+        <button name="prihvati" value="false" type="submit" class="secondary-button">Odbij</button>
+    </form>
 }
 else if (Model.Prijavljen)
 {

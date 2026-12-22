@@ -1,0 +1,20 @@
+@model List<PozivnicaNaDogadaj>
+
+@if (Model.Count > 0)
+{
+    <section id="event-invitations" class="panel section-gap">
+        <h2>Pozivnice na događaje</h2>
+        @foreach (var pozivnica in Model)
+        {
+            <article class="list-item">
+                <h3>@pozivnica.Naziv</h3>
+                <p class="muted">@pozivnica.Igra · @pozivnica.Termin.ToString("dd.MM.yyyy. HH:mm") · organizator @pozivnica.Organizator</p>
+                <form asp-action="OdgovoriNaPozivnicu" asp-route-id="@pozivnica.DogadajId" method="post" class="inline-actions">
+                    <button name="prihvati" value="true" type="submit">Prihvati</button>
+                    <button name="prihvati" value="false" type="submit" class="secondary-button">Odbij</button>
+                    <a asp-action="Details" asp-route-id="@pozivnica.DogadajId">Pogledaj događaj</a>
+                </form>
+            </article>
+        }
+    </section>
+}

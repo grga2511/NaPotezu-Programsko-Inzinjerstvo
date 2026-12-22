@@ -13,6 +13,7 @@ public class NaPotezuDbContext : DbContext
     public DbSet<Korisnik> Korisnici => Set<Korisnik>();
 
     public DbSet<Dogadaj> Dogadaji => Set<Dogadaj>();
+    public DbSet<SudionikDogadaja> SudioniciDogadaja => Set<SudionikDogadaja>();
     public DbSet<ModeratorskaEvidencija> ModeratorskeEvidencije => Set<ModeratorskaEvidencija>();
     public DbSet<Grupa> Grupe => Set<Grupa>();
     public DbSet<ClanGrupe> ClanoviGrupa => Set<ClanGrupe>();
@@ -44,5 +45,7 @@ public class NaPotezuDbContext : DbContext
 
             e.HasIndex(d => d.Termin);
         });
+
+        MapiranjeSudionika.Dodaj(b);
     }
 }

@@ -18,21 +18,7 @@
         <input asp-for="Igra" type="text" />
         <span asp-validation-for="Igra" class="error"></span>
 
-        <label asp-for="Lokacija">Lokacija:</label>
-        <input asp-for="Lokacija" type="text" />
-        <span asp-validation-for="Lokacija" class="error"></span>
-
-        <label asp-for="Termin">Vrijeme održavanja:</label>
-        <input asp-for="Termin" type="datetime-local" />
-        <span asp-validation-for="Termin" class="error"></span>
-
-        <label asp-for="MaxIgraca">Najveći broj igrača:</label>
-        <input asp-for="MaxIgraca" type="number" min="1" max="100" />
-        <span asp-validation-for="MaxIgraca" class="error"></span>
-
-        <label asp-for="Opis">Opis (neobavezno):</label>
-        <textarea asp-for="Opis" rows="4"></textarea>
-        <span asp-validation-for="Opis" class="error"></span>
+        <partial name="_PodaciDogadaja" model="Model" view-data='new ViewDataDictionary(ViewData) { ["OznakaMaxIgraca"] = "Najveći broj igrača:", ["OznakaOpisa"] = "Opis (neobavezno):" }' />
 
         <button type="submit">Stvori događaj</button>
     </form>
