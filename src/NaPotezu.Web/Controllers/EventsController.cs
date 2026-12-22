@@ -2,56 +2,128 @@ using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using NaPotezu.Web.Data;
 using NaPotezu.Web.Models;
+using NaPotezu.Web.Services.UpravljanjeDogadajima;
 
 namespace NaPotezu.Web.Controllers;
 
 [Authorize]
 public class EventsController : Controller
 {
-    private readonly NaPotezuDbContext _db;
+    private const string OznakaPrijava = "PrijaveKorisnika";
 
-    public EventsController(NaPotezuDbContext db)
+    private readonly IUpravljanjeDogadajima _dogadaji;
+    private readonly IUpravljanjeSudionicima _sudionici;
+    private readonly ISinkronizacijaPrijava _sinkronizacija;
+
+    public EventsController(
+        IUpravljanjeDogadajima dogadaji,
+        IUpravljanjeSudionicima sudionici,
+        ISinkronizacijaPrijava sinkronizacija)
     {
-        _db = db;
+        _dogadaji = dogadaji;
+        _sudionici = sudionici;
+        _sinkronizacija = sinkronizacija;
     }
 
     public async Task<IActionResult> Index()
     {
-        var dogadaji = await _db.Dogadaji
-            .Include(d => d.Organizator)
-            .OrderBy(d => d.Termin)
-            .ToListAsync();
-
-        var prijave = DohvatiPrijave();
-        var korisnikId = TrenutniKorisnikId();
-
-        return View(dogadaji.Select(d => Prikaz(d, prijave, korisnikId)).ToList());
+        var prijave = await UskladiPrijave();
+        var popis = await _dogadaji.Popis(prijave.Prijave, TrenutniKorisnikId());
+        ViewData["Pozivnice"] = await _sudionici.MojePozivnice(TrenutniKorisnikId());
+        ViewData["Statusi"] = popis.Statusi;
+        return View(popis.Dogadaji);
     }
 
-    public async Task<IActionResult> Details(int id)
+    public async Task<IActionResult> Details(int id, string? pretraga)
     {
-        var dogadaj = await _db.Dogadaji
-            .Include(d => d.Organizator)
-            .FirstOrDefaultAsync(d => d.Id == id);
+        var prijave = await UskladiPrijave();
+        var dogadaj = await _dogadaji.Detalji(id, prijave.Prijave, TrenutniKorisnikId());
 
         if (dogadaj == null)
         {
             return NotFound();
         }
 
-        return View(Prikaz(dogadaj, DohvatiPrijave(), TrenutniKorisnikId()));
+        if (prijave.Odbijeni.TryGetValue(id, out var razlog))
+        {
+            TempData["Poruka"] = razlog;
+        }
+
+        ViewData["Sudionici"] = await _sudionici.Pregled(id, TrenutniKorisnikId(), pretraga);
+        return View(dogadaj);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Pokreni(int id)
+    {
+        TempData["Poruka"] = await _dogadaji.Pokreni(id, TrenutniKorisnikId())
+            ?? "Događaj je pokrenut. Prijave i pozivnice su zatvorene.";
+        return RedirectToAction("Details", new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Zatvori(int id)
+    {
+        TempData["Poruka"] = await _dogadaji.Zatvori(id, TrenutniKorisnikId())
+            ?? "Događaj je zatvoren.";
+        return RedirectToAction("Details", new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Blokiraj(int id, int korisnikId)
+    {
+        TempData["Poruka"] = await _sudionici.Blokiraj(id, TrenutniKorisnikId(), korisnikId)
+            ?? "Igraču je zabranjeno sudjelovanje na ovom događaju.";
+        return RedirectToAction("Details", new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Odblokiraj(int id, int korisnikId)
+    {
+        TempData["Poruka"] = await _sudionici.Odblokiraj(id, TrenutniKorisnikId(), korisnikId)
+            ?? "Igrač je odblokiran.";
+        return RedirectToAction("Details", new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Pozovi(int id, int korisnikId)
+    {
+        TempData["Poruka"] = await _sudionici.Pozovi(id, TrenutniKorisnikId(), korisnikId)
+            ?? "Pozivnica je poslana.";
+        return RedirectToAction("Details", new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Ukloni(int id, int korisnikId)
+    {
+        TempData["Poruka"] = await _sudionici.Ukloni(id, TrenutniKorisnikId(), korisnikId)
+            ?? "Igrač je uklonjen s događaja.";
+        return RedirectToAction("Details", new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> OdgovoriNaPozivnicu(int id, bool prihvati)
+    {
+        var prijave = await UskladiPrijave();
+        var rezultat = await _sudionici.Odgovori(id, TrenutniKorisnikId(), prihvati, prijave.Prijave);
+        SpremiPrijave(rezultat.Prijave);
+        TempData["Poruka"] = rezultat.Greska
+            ?? (prihvati ? "Prihvatio si pozivnicu i prijavljen si na događaj." : "Pozivnica je odbijena.");
+        return RedirectToAction("Details", new { id });
     }
 
     [HttpGet]
     public IActionResult Create()
     {
-        return View(new DogadajFormModel
-        {
-            Termin = DateTime.Today.AddDays(7).AddHours(18)
-        });
+        return View(_dogadaji.NoviObrazac());
     }
 
     [HttpPost]
@@ -63,100 +135,65 @@ public class EventsController : Controller
             return View(model);
         }
 
-        var dogadaj = new Dogadaj
-        {
-            Naziv = model.Naziv.Trim(),
-            Igra = model.Igra.Trim(),
-            Lokacija = model.Lokacija.Trim(),
-            Termin = model.Termin!.Value,
-            Opis = (model.Opis ?? "").Trim(),
-            MaxIgraca = model.MaxIgraca!.Value,
-            BrojIgraca = 1,
-            OrganizatorId = TrenutniKorisnikId()
-        };
-
-        _db.Dogadaji.Add(dogadaj);
-        await _db.SaveChangesAsync();
+        var id = await _dogadaji.Stvori(model, TrenutniKorisnikId());
 
         TempData["Poruka"] = "Događaj je stvoren.";
-        return RedirectToAction("Details", new { id = dogadaj.Id });
+        return RedirectToAction("Details", new { id });
     }
 
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
-        var dogadaj = await _db.Dogadaji.FindAsync(id);
-        if (dogadaj == null)
+        var rezultat = await _dogadaji.ObrazacZaUredivanje(id, TrenutniKorisnikId());
+        if (rezultat.Stanje == StanjeUredivanja.NijePronaden)
         {
             return NotFound();
         }
 
-        if (dogadaj.OrganizatorId != TrenutniKorisnikId())
+        if (rezultat.Stanje is StanjeUredivanja.NijeOrganizator or StanjeUredivanja.Zakljucano)
         {
-            TempData["Poruka"] = "Samo organizator može uređivati ovaj događaj.";
+            TempData["Poruka"] = rezultat.Poruka;
             return RedirectToAction("Details", new { id });
         }
 
-        return View(new DogadajUredivanjeModel
-        {
-            Id = dogadaj.Id,
-            Naziv = dogadaj.Naziv,
-            Igra = dogadaj.Igra,
-            BrojIgraca = dogadaj.BrojIgraca,
-            Lokacija = dogadaj.Lokacija,
-            Termin = dogadaj.Termin,
-            Opis = dogadaj.Opis,
-            MaxIgraca = dogadaj.MaxIgraca
-        });
+        return View(rezultat.Model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(DogadajUredivanjeModel model)
     {
-        var dogadaj = await _db.Dogadaji.FindAsync(model.Id);
-        if (dogadaj == null)
+        var rezultat = await _dogadaji.Uredi(model, TrenutniKorisnikId(), ModelState.IsValid);
+        if (rezultat.Stanje == StanjeUredivanja.NijePronaden)
         {
             return NotFound();
         }
 
-        if (dogadaj.OrganizatorId != TrenutniKorisnikId())
+        if (rezultat.Stanje is StanjeUredivanja.NijeOrganizator or StanjeUredivanja.Zakljucano)
         {
-            TempData["Poruka"] = "Samo organizator može uređivati ovaj događaj.";
+            TempData["Poruka"] = rezultat.Poruka;
             return RedirectToAction("Details", new { id = model.Id });
         }
 
-        if (model.MaxIgraca.HasValue && model.MaxIgraca.Value < dogadaj.BrojIgraca)
+        if (rezultat.Stanje == StanjeUredivanja.NeispravanUnos)
         {
-            ModelState.AddModelError(
-                nameof(model.MaxIgraca),
-                $"Na događaj je već prijavljeno {dogadaj.BrojIgraca} igrača, pa najveći broj ne može biti manji od toga.");
+            if (rezultat.Greska != null)
+            {
+                ModelState.AddModelError(rezultat.Greska.Polje, rezultat.Greska.Poruka);
+            }
+
+            return View(rezultat.Model);
         }
-
-        if (!ModelState.IsValid)
-        {
-            model.Naziv = dogadaj.Naziv;
-            model.Igra = dogadaj.Igra;
-            model.BrojIgraca = dogadaj.BrojIgraca;
-            return View(model);
-        }
-
-        dogadaj.Lokacija = model.Lokacija.Trim();
-        dogadaj.Termin = model.Termin!.Value;
-        dogadaj.Opis = (model.Opis ?? "").Trim();
-        dogadaj.MaxIgraca = model.MaxIgraca!.Value;
-
-        await _db.SaveChangesAsync();
 
         TempData["Poruka"] = "Promjene su spremljene.";
-        return RedirectToAction("Details", new { id = dogadaj.Id });
+        return RedirectToAction("Details", new { id = model.Id });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Join(int id)
     {
-        var dogadaj = await _db.Dogadaji.FindAsync(id);
+        var dogadaj = await _dogadaji.Pronadi(id);
         if (dogadaj == null)
         {
             return NotFound();
@@ -185,7 +222,7 @@ public class EventsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Leave(int id)
     {
-        if (!await _db.Dogadaji.AnyAsync(d => d.Id == id))
+        if (!await _dogadaji.Postoji(id))
         {
             return NotFound();
         }
@@ -204,25 +241,16 @@ public class EventsController : Controller
         return RedirectToAction("Details", new { id });
     }
 
-    private EventModel Prikaz(Dogadaj dogadaj, List<int> prijave, int korisnikId)
+    private async Task<RezultatUskladivanja> UskladiPrijave()
     {
-        var jeOrganizator = dogadaj.OrganizatorId == korisnikId;
-        var uSesiji = prijave.Contains(dogadaj.Id);
+        var rezultat = await _sinkronizacija.Uskladi(
+            TrenutniKorisnikId(),
+            DohvatiPrijave(),
+            HttpContext.Session.GetString(OznakaPrijava));
 
-        return new EventModel
-        {
-            Id = dogadaj.Id,
-            Naziv = dogadaj.Naziv,
-            Igra = dogadaj.Igra,
-            Lokacija = dogadaj.Lokacija,
-            Termin = dogadaj.Termin,
-            Opis = dogadaj.Opis,
-            BrojIgraca = (!jeOrganizator && uSesiji) ? dogadaj.BrojIgraca + 1 : dogadaj.BrojIgraca,
-            MaxIgraca = dogadaj.MaxIgraca,
-            Prijavljen = jeOrganizator || uSesiji,
-            Organizator = dogadaj.Organizator?.Ime ?? "",
-            JeOrganizator = jeOrganizator
-        };
+        SpremiPrijave(rezultat.Prijave);
+        HttpContext.Session.SetString(OznakaPrijava, rezultat.OznakaSesije);
+        return rezultat;
     }
 
     private int TrenutniKorisnikId()

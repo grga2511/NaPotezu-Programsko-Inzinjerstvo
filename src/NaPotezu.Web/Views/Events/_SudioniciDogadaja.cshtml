@@ -1,0 +1,162 @@
+@model SudioniciDogadajaModel
+
+<section id="event-status-tools" class="panel section-gap">
+    <h3>Status događaja: @Model.NazivStatusa</h3>
+    @if (Model.MozePokrenuti || Model.MozeZatvoriti)
+    {
+        <div class="inline-actions">
+            @if (Model.MozePokrenuti)
+            {
+                <form asp-action="Pokreni" asp-route-id="@Model.DogadajId" method="post">
+                    <button type="submit">Pokreni događaj</button>
+                </form>
+            }
+            @if (Model.MozeZatvoriti)
+            {
+                <form asp-action="Zatvori" asp-route-id="@Model.DogadajId" method="post">
+                    <button type="submit" class="secondary-button">Zatvori događaj</button>
+                </form>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="muted">Događaj je zatvoren i više se ne može mijenjati.</p>
+    }
+</section>
+
+<section id="participants" class="panel section-gap">
+    <h3>Prijavljeni igrači (@Model.Prijavljeni.Count)</h3>
+    @if (Model.Prijavljeni.Count == 0)
+    {
+        <p class="muted">Još se nitko nije prijavio.</p>
+    }
+    @foreach (var sudionik in Model.Prijavljeni)
+    {
+        <div class="inline-actions">
+            <span>@sudionik.Ime</span>
+            @if (Model.DopustaUpravljanje)
+            {
+                <form asp-action="Ukloni" asp-route-id="@Model.DogadajId" method="post">
+                    <input type="hidden" name="korisnikId" value="@sudionik.KorisnikId" />
+                    <button type="submit" class="secondary-button">Ukloni s događaja</button>
+                </form>
+                <form asp-action="Blokiraj" asp-route-id="@Model.DogadajId" method="post">
+                    <input type="hidden" name="korisnikId" value="@sudionik.KorisnikId" />
+                    <button type="submit" class="secondary-button">Blokiraj</button>
+                </form>
+            }
+        </div>
+    }
+
+    <h3 class="section-gap">Poslane pozivnice</h3>
+    @if (Model.Pozvani.Count == 0)
+    {
+        <p class="muted">Nema pozivnica koje čekaju odgovor.</p>
+    }
+    @foreach (var pozvani in Model.Pozvani)
+    {
+        <div class="inline-actions">
+            <span>@pozvani.Ime</span>
+            @if (Model.DopustaUpravljanje)
+            {
+                <form asp-action="Ukloni" asp-route-id="@Model.DogadajId" method="post">
+                    <input type="hidden" name="korisnikId" value="@pozvani.KorisnikId" />
+                    <button type="submit" class="secondary-button">Povuci pozivnicu</button>
+                </form>
+            }
+        </div>
+    }
+
+    <h3 class="section-gap">Blokirani igrači</h3>
+    @if (Model.Blokirani.Count == 0)
+    {
+        <p class="muted">Nitko nije blokiran.</p>
+    }
+    @foreach (var blokirani in Model.Blokirani)
+    {
+        <div class="inline-actions">
+            <span>@blokirani.Ime</span>
+            @if (Model.DopustaUpravljanje)
+            {
+                <form asp-action="Odblokiraj" asp-route-id="@Model.DogadajId" method="post">
+                    <input type="hidden" name="korisnikId" value="@blokirani.KorisnikId" />
+                    <button type="submit" class="secondary-button">Odblokiraj</button>
+                </form>
+            }
+        </div>
+    }
+</section>
+
+@if (Model.DopustaUpravljanje)
+{
+    <section id="invite-players" class="panel section-gap">
+        <h3>Pozovi ili blokiraj igrača</h3>
+        @if (!Model.DopustaPozivnice)
+        {
+            <p class="muted">Pozivnice su zatvorene jer događaj više ne prima prijave.</p>
+        }
+
+        @if (Model.DopustaPozivnice && Model.Kandidati.Count > 0)
+        {
+            <form asp-action="Pozovi" asp-route-id="@Model.DogadajId" method="post">
+                <label for="prijatelj">Prijatelj iz tvojih grupa:</label>
+                <select id="prijatelj" name="korisnikId">
+                    @foreach (var kandidat in Model.Kandidati)
+                    {
+                        <option value="@kandidat.KorisnikId">@kandidat.Ime</option>
+                    }
+                </select>
+                <button type="submit">Pošalji pozivnicu</button>
+            </form>
+        }
+
+        <form asp-action="Details" asp-route-id="@Model.DogadajId" method="get" class="section-gap">
+            <label for="pretraga">Pronađi igrača po imenu ili e-mailu:</label>
+            <input type="search" id="pretraga" name="pretraga" value="@Model.Upit" maxlength="254" />
+            <button type="submit" class="secondary-button">Traži</button>
+        </form>
+
+        @if (Model.GreskaPretrage != null)
+        {
+            <p class="error">@Model.GreskaPretrage</p>
+        }
+        else if (Model.Upit != null && Model.RezultatiPretrage.Count == 0)
+        {
+            <p class="muted">Nema igrača koji odgovaraju upitu.</p>
+        }
+
+        @foreach (var igrac in Model.RezultatiPretrage)
+        {
+            <div class="inline-actions search-result">
+                <span>@igrac.Ime</span>
+                @if (igrac.Status == StatusSudionika.Prijavljen)
+                {
+                    <span class="badge">Prijavljen</span>
+                }
+                else if (igrac.Status == StatusSudionika.Pozvan)
+                {
+                    <span class="badge">Pozvan</span>
+                }
+                else if (igrac.Status == StatusSudionika.Blokiran)
+                {
+                    <span class="badge">Blokiran</span>
+                }
+                else if (Model.DopustaPozivnice)
+                {
+                    <form asp-action="Pozovi" asp-route-id="@Model.DogadajId" method="post">
+                        <input type="hidden" name="korisnikId" value="@igrac.KorisnikId" />
+                        <button type="submit">Pozovi</button>
+                    </form>
+                }
+                @if (igrac.Status != StatusSudionika.Blokiran)
+                {
+                    <form asp-action="Blokiraj" asp-route-id="@Model.DogadajId" method="post">
+                        <input type="hidden" name="korisnikId" value="@igrac.KorisnikId" />
+                        <button type="submit" class="secondary-button">Blokiraj</button>
+                    </form>
+                }
+            </div>
+        }
+    </section>
+}

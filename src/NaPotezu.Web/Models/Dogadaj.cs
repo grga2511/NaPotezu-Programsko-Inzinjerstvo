@@ -12,4 +12,5 @@ public class Dogadaj
     public int BrojIgraca { get; set; }
     public int OrganizatorId { get; set; }
     public Korisnik? Organizator { get; set; }
+    public StatusDogadaja Status { get; set; }
 }
