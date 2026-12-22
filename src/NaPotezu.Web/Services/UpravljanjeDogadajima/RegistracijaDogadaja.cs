@@ -23,12 +23,15 @@ public static class RegistracijaDogadaja
         services.AddScoped<ISpremanjeSudionika>(s => s.GetRequiredService<SpremisteSudionika>());
         services.AddScoped<ICitanjePrijatelja, PrijateljiIzGrupa>();
 
+        services.AddScoped<PraviloPozivanja, PraviloOtvorenihPozivnica>();
         services.AddScoped<PraviloPozivanja, PraviloAktivnogKorisnika>();
-        services.AddScoped<PraviloPozivanja, PraviloPrijatelja>();
+        services.AddScoped<PraviloPozivanja, PraviloOrganizatora>();
+        services.AddScoped<PraviloPozivanja, PraviloBlokiranogSudionika>();
         services.AddScoped<PraviloPozivanja, PraviloPostojecegSudionika>();
         services.AddScoped<PraviloPozivanja, PraviloSlobodnogMjesta>();
         services.AddScoped<ProvjeraPozivanja>();
 
+        services.AddScoped<IPronalazakIgraca, PronalazakIgracaIzPretrage>();
         services.AddScoped<ISinkronizacijaPrijava, SinkronizacijaPrijava>();
         services.AddScoped<IUpravljanjeSudionicima, UpravljanjeSudionicimaService>();
     }

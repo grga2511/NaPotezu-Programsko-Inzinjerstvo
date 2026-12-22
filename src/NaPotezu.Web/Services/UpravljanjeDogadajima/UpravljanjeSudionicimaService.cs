@@ -14,6 +14,7 @@ public class UpravljanjeSudionicimaService : IUpravljanjeSudionicima
     private readonly ISpremanjeSudionika _spremanje;
     private readonly ICitanjePrijatelja _prijatelji;
     private readonly ICitanjeKorisnika _korisnici;
+    private readonly IPronalazakIgraca _pronalazak;
     private readonly ProvjeraPozivanja _provjera;
 
     public UpravljanjeSudionicimaService(
@@ -23,6 +24,7 @@ public class UpravljanjeSudionicimaService : IUpravljanjeSudionicima
         ISpremanjeSudionika spremanje,
         ICitanjePrijatelja prijatelji,
         ICitanjeKorisnika korisnici,
+        IPronalazakIgraca pronalazak,
         ProvjeraPozivanja provjera)
     {
         _dogadaji = dogadaji;
@@ -31,47 +33,36 @@ public class UpravljanjeSudionicimaService : IUpravljanjeSudionicima
         _spremanje = spremanje;
         _prijatelji = prijatelji;
         _korisnici = korisnici;
+        _pronalazak = pronalazak;
         _provjera = provjera;
     }
 
-    public async Task<SudioniciDogadajaModel> Pregled(int dogadajId, int korisnikId)
+    public async Task<SudioniciDogadajaModel> Pregled(int dogadajId, int korisnikId, string? upit)
     {
-        var model = new SudioniciDogadajaModel { DogadajId = dogadajId };
         var dogadaj = await _dogadaji.Dohvati(dogadajId);
         if (dogadaj == null)
         {
-            return model;
+            return new SudioniciDogadajaModel { DogadajId = dogadajId };
         }
 
-        var zapisi = await _sudionici.ZaDogadaj(dogadajId);
-        model.MojStatus = zapisi.FirstOrDefault(z => z.KorisnikId == korisnikId)?.Status;
-        model.JeOrganizator = dogadaj.OrganizatorId == korisnikId;
-        if (!model.JeOrganizator)
+        var graditelj = new GraditeljPregledaDogadaja(dogadaj, korisnikId)
+            .SaZapisima(await _sudionici.ZaDogadaj(dogadajId), korisnikId);
+
+        if (graditelj.ZaOrganizatora)
         {
-            return model;
+            graditelj
+                .SaPrijateljima(await _prijatelji.Prijatelji(korisnikId))
+                .SaPretragom(upit == null ? null : await _pronalazak.Pronadi(upit, korisnikId));
         }
 
-        model.Prijavljeni = Prikazi(zapisi, StatusSudionika.Prijavljen);
-        model.Pozvani = Prikazi(zapisi, StatusSudionika.Pozvan);
-
-        var zauzeti = zapisi
-            .Where(z => z.Status != StatusSudionika.Uklonjen)
-            .Select(z => z.KorisnikId)
-            .ToHashSet();
-
-        model.Kandidati = (await _prijatelji.Prijatelji(korisnikId))
-            .Where(k => !zauzeti.Contains(k.Id) && k.Id != dogadaj.OrganizatorId)
-            .Select(k => new SudionikPrikaz { KorisnikId = k.Id, Ime = k.Ime })
-            .ToList();
-
-        return model;
+        return graditelj.Izgradi();
     }
 
     public async Task<List<PozivnicaNaDogadaj>> MojePozivnice(int korisnikId)
     {
         var zapisi = await _sudionici.ZaKorisnika(korisnikId);
         return zapisi
-            .Where(z => z.Status == StatusSudionika.Pozvan && z.Dogadaj != null)
+            .Where(z => z.Status == StatusSudionika.Pozvan && z.Dogadaj?.Status == StatusDogadaja.Otvoren)
             .OrderBy(z => z.Dogadaj!.Termin)
             .Select(z => new PozivnicaNaDogadaj
             {
@@ -93,13 +84,11 @@ public class UpravljanjeSudionicimaService : IUpravljanjeSudionicima
             return zabrana;
         }
 
-        var prijatelji = await _prijatelji.Prijatelji(organizatorId);
         var postojeci = await _sudionici.Dohvati(dogadajId, pozvaniId);
         var greska = _provjera.Provjeri(new PozivanjeSudionika
         {
             Dogadaj = dogadaj!,
             Pozvani = await _korisnici.Dohvati(pozvaniId),
-            JePrijatelj = prijatelji.Any(k => k.Id == pozvaniId) && pozvaniId != dogadaj!.OrganizatorId,
             Postojeci = postojeci
         });
         if (greska != null)
@@ -128,14 +117,14 @@ public class UpravljanjeSudionicimaService : IUpravljanjeSudionicima
     public async Task<string?> Ukloni(int dogadajId, int organizatorId, int sudionikId)
     {
         var dogadaj = await _dogadaji.Dohvati(dogadajId);
-        var zabrana = Zabrana(dogadaj, organizatorId);
+        var zabrana = Zabrana(dogadaj, organizatorId) ?? ZabranaUpravljanja(dogadaj!);
         if (zabrana != null)
         {
             return zabrana;
         }
 
         var zapis = await _sudionici.Dohvati(dogadajId, sudionikId);
-        if (zapis == null || zapis.Status == StatusSudionika.Uklonjen)
+        if (zapis == null || zapis.Status is StatusSudionika.Uklonjen or StatusSudionika.Blokiran)
         {
             return "Igrač nije na popisu ovog događaja.";
         }
@@ -159,6 +148,75 @@ public class UpravljanjeSudionicimaService : IUpravljanjeSudionicima
         return null;
     }
 
+    public async Task<string?> Blokiraj(int dogadajId, int organizatorId, int korisnikId)
+    {
+        var dogadaj = await _dogadaji.Dohvati(dogadajId);
+        var zabrana = Zabrana(dogadaj, organizatorId) ?? ZabranaUpravljanja(dogadaj!);
+        if (zabrana != null)
+        {
+            return zabrana;
+        }
+
+        if (korisnikId == organizatorId)
+        {
+            return "Ne možeš blokirati samog sebe.";
+        }
+
+        if (await _korisnici.Dohvati(korisnikId) == null)
+        {
+            return "Igrač nije pronađen.";
+        }
+
+        var zapis = await _sudionici.Dohvati(dogadajId, korisnikId);
+        if (zapis?.Status == StatusSudionika.Blokiran)
+        {
+            return "Taj igrač već je blokiran na ovom događaju.";
+        }
+
+        var bioPrijavljen = zapis?.Status == StatusSudionika.Prijavljen;
+        if (zapis == null)
+        {
+            _spremanje.Dodaj(new SudionikDogadaja
+            {
+                DogadajId = dogadajId,
+                KorisnikId = korisnikId,
+                Status = StatusSudionika.Blokiran
+            });
+        }
+        else
+        {
+            zapis.Status = StatusSudionika.Blokiran;
+        }
+
+        await _spremanje.Spremi();
+        if (bioPrijavljen)
+        {
+            await _mjesta.OslobodiMjesto(dogadajId);
+        }
+
+        return null;
+    }
+
+    public async Task<string?> Odblokiraj(int dogadajId, int organizatorId, int korisnikId)
+    {
+        var dogadaj = await _dogadaji.Dohvati(dogadajId);
+        var zabrana = Zabrana(dogadaj, organizatorId) ?? ZabranaUpravljanja(dogadaj!);
+        if (zabrana != null)
+        {
+            return zabrana;
+        }
+
+        var zapis = await _sudionici.Dohvati(dogadajId, korisnikId);
+        if (zapis?.Status != StatusSudionika.Blokiran)
+        {
+            return "Taj igrač nije blokiran na ovom događaju.";
+        }
+
+        _spremanje.Obrisi(zapis);
+        await _spremanje.Spremi();
+        return null;
+    }
+
     public async Task<RezultatOdgovora> Odgovori(int dogadajId, int korisnikId, bool prihvati, IReadOnlyCollection<int> prijave)
     {
         var rezultat = new RezultatOdgovora { Prijave = prijave.ToList() };
@@ -174,6 +232,13 @@ public class UpravljanjeSudionicimaService : IUpravljanjeSudionicima
         {
             _spremanje.Obrisi(zapis);
             await _spremanje.Spremi();
+            return rezultat;
+        }
+
+        var prijavaZatvorena = PravilaStatusa.Za(dogadaj.Status).ProvjeriPrijavu();
+        if (prijavaZatvorena != null)
+        {
+            rezultat.Greska = prijavaZatvorena;
             return rezultat;
         }
 
@@ -204,11 +269,8 @@ public class UpravljanjeSudionicimaService : IUpravljanjeSudionicima
         return dogadaj.OrganizatorId == organizatorId ? null : SamoOrganizator;
     }
 
-    private static List<SudionikPrikaz> Prikazi(List<SudionikDogadaja> zapisi, StatusSudionika status)
+    private static string? ZabranaUpravljanja(Dogadaj dogadaj)
     {
-        return zapisi
-            .Where(z => z.Status == status)
-            .Select(z => new SudionikPrikaz { KorisnikId = z.KorisnikId, Ime = z.Korisnik?.Ime ?? "" })
-            .ToList();
+        return PravilaStatusa.Za(dogadaj.Status).ProvjeriUpravljanjeSudionicima();
     }
 }

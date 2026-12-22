@@ -27,10 +27,49 @@ public class UpravljanjeDogadajimaService : IUpravljanjeDogadajima
         _vrijeme = vrijeme;
     }
 
-    public async Task<List<EventModel>> Popis(IReadOnlyCollection<int> prijave, int korisnikId)
+    public async Task<PopisDogadajaModel> Popis(IReadOnlyCollection<int> prijave, int korisnikId)
     {
         var dogadaji = await _citanje.DohvatiSve();
-        return dogadaji.Select(d => _prikaz.Prikazi(d, prijave, korisnikId)).ToList();
+        return new PopisDogadajaModel
+        {
+            Dogadaji = dogadaji.Select(d => _prikaz.Prikazi(d, prijave, korisnikId)).ToList(),
+            Statusi = dogadaji
+                .Where(d => d.Status != StatusDogadaja.Otvoren)
+                .ToDictionary(d => d.Id, d => PravilaStatusa.Za(d.Status).Naziv)
+        };
+    }
+
+    public Task<string?> Pokreni(int id, int korisnikId)
+    {
+        return PromijeniStatus(id, korisnikId, StatusDogadaja.Pokrenut, "pokrenuti");
+    }
+
+    public Task<string?> Zatvori(int id, int korisnikId)
+    {
+        return PromijeniStatus(id, korisnikId, StatusDogadaja.Zatvoren, "zatvoriti");
+    }
+
+    private async Task<string?> PromijeniStatus(int id, int korisnikId, StatusDogadaja novi, string radnja)
+    {
+        var dogadaj = await _citanje.Dohvati(id);
+        if (dogadaj == null)
+        {
+            return "Događaj ne postoji.";
+        }
+
+        if (dogadaj.OrganizatorId != korisnikId)
+        {
+            return "Samo organizator može mijenjati status događaja.";
+        }
+
+        if (!PrijelaziStatusa.Dopusten(dogadaj.Status, novi))
+        {
+            return $"Događaj u stanju „{PravilaStatusa.Za(dogadaj.Status).Naziv}” ne može se {radnja}.";
+        }
+
+        dogadaj.Status = novi;
+        await _spremanje.Spremi(dogadaj);
+        return null;
     }
 
     public async Task<EventModel?> Detalji(int id, IReadOnlyCollection<int> prijave, int korisnikId)
@@ -144,6 +183,12 @@ public class UpravljanjeDogadajimaService : IUpravljanjeDogadajima
         if (dogadaj.OrganizatorId != korisnikId)
         {
             return new RezultatUredivanja { Stanje = StanjeUredivanja.NijeOrganizator, Poruka = SamoOrganizator };
+        }
+
+        var zakljucano = PravilaStatusa.Za(dogadaj.Status).ProvjeriUredivanje();
+        if (zakljucano != null)
+        {
+            return new RezultatUredivanja { Stanje = StanjeUredivanja.Zakljucano, Poruka = zakljucano };
         }
 
         return null;

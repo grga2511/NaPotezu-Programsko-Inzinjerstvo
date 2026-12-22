@@ -32,6 +32,7 @@ namespace NaPotezu.Web.Migrations
                     b.Property<string>("Naziv").IsRequired().HasMaxLength(100).HasColumnType("TEXT");
                     b.Property<string>("Opis").IsRequired().HasMaxLength(1000).HasColumnType("TEXT");
                     b.Property<int>("OrganizatorId").HasColumnType("INTEGER");
+                    b.Property<int>("Status").HasColumnType("INTEGER");
                     b.Property<DateTime>("Termin").HasColumnType("TEXT");
                     b.HasKey("Id");
                     b.HasIndex("OrganizatorId");

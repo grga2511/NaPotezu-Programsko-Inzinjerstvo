@@ -4,7 +4,8 @@ public enum StatusSudionika
 {
     Prijavljen,
     Pozvan,
-    Uklonjen
+    Uklonjen,
+    Blokiran
 }
 
 public class SudionikDogadaja

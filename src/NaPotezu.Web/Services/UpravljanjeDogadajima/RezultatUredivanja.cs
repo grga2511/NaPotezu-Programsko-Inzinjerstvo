@@ -7,7 +7,8 @@ public enum StanjeUredivanja
     Uspjeh,
     NijePronaden,
     NijeOrganizator,
-    NeispravanUnos
+    NeispravanUnos,
+    Zakljucano
 }
 
 public record GreskaUnosa(string Polje, string Poruka);

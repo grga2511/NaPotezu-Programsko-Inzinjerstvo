@@ -7,6 +7,7 @@ public class SinkronizacijaPrijava : ISinkronizacijaPrijava
 {
     public const string Uklonjen = "Organizator te uklonio s ovog događaja.";
     public const string Popunjen = "Događaj je popunjen.";
+    public const string Blokiran = "Organizator ti je zabranio sudjelovanje na ovom događaju.";
 
     private readonly ICitanjeSudionika _sudionici;
     private readonly ISpremanjeSudionika _spremanje;
@@ -81,6 +82,12 @@ public class SinkronizacijaPrijava : ISinkronizacijaPrijava
                 continue;
             }
 
+            if (zapis?.Status == StatusSudionika.Blokiran)
+            {
+                rezultat.Odbijeni[dogadajId] = Blokiran;
+                continue;
+            }
+
             var dogadaj = zapis?.Dogadaj ?? await _dogadaji.Dohvati(dogadajId);
             if (dogadaj == null)
             {
@@ -95,6 +102,13 @@ public class SinkronizacijaPrijava : ISinkronizacijaPrijava
 
             if (zadnjeUskladene.Contains(dogadajId))
             {
+                continue;
+            }
+
+            var prijavaZatvorena = PravilaStatusa.Za(dogadaj.Status).ProvjeriPrijavu();
+            if (prijavaZatvorena != null)
+            {
+                rezultat.Odbijeni[dogadajId] = prijavaZatvorena;
                 continue;
             }
 
@@ -124,7 +138,13 @@ public class SinkronizacijaPrijava : ISinkronizacijaPrijava
 
         foreach (var zapis in zapisi.Where(z => z.Status == StatusSudionika.Prijavljen && !uSesiji.Contains(z.DogadajId)))
         {
-            if (zadnjeUskladene.Contains(zapis.DogadajId))
+            var odjavaZatvorena = PravilaStatusa.Za(zapis.Dogadaj!.Status).ProvjeriOdjavu();
+            if (zadnjeUskladene.Contains(zapis.DogadajId) && odjavaZatvorena != null)
+            {
+                rezultat.Odbijeni[zapis.DogadajId] = odjavaZatvorena;
+                rezultat.Prijave.Add(zapis.DogadajId);
+            }
+            else if (zadnjeUskladene.Contains(zapis.DogadajId))
             {
                 _spremanje.Obrisi(zapis);
                 await _spremanje.Spremi();

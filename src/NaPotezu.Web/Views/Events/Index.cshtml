@@ -22,7 +22,11 @@ else
 		@foreach (var dogadaj in Model)
 		{
 			<article class="event-card">
-				@if (dogadaj.Prijavljen)
+				@if (ViewData["Statusi"] is Dictionary<int, string> statusi && statusi.TryGetValue(dogadaj.Id, out var status))
+				{
+					<span class="badge">@status</span>
+				}
+				else if (dogadaj.Prijavljen)
 				{
 					<span class="badge">Prijavljen</span>
 				}

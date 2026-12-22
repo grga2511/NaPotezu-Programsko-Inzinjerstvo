@@ -6,13 +6,20 @@ public class PozivanjeSudionika
 {
     public Dogadaj Dogadaj { get; set; } = new();
     public Korisnik? Pozvani { get; set; }
-    public bool JePrijatelj { get; set; }
     public SudionikDogadaja? Postojeci { get; set; }
 }
 
 public abstract class PraviloPozivanja
 {
     public abstract string? Provjeri(PozivanjeSudionika pozivanje);
+}
+
+public class PraviloOtvorenihPozivnica : PraviloPozivanja
+{
+    public override string? Provjeri(PozivanjeSudionika pozivanje)
+    {
+        return PravilaStatusa.Za(pozivanje.Dogadaj.Status).ProvjeriPozivnicu();
+    }
 }
 
 public class PraviloAktivnogKorisnika : PraviloPozivanja
@@ -25,11 +32,23 @@ public class PraviloAktivnogKorisnika : PraviloPozivanja
     }
 }
 
-public class PraviloPrijatelja : PraviloPozivanja
+public class PraviloOrganizatora : PraviloPozivanja
 {
     public override string? Provjeri(PozivanjeSudionika pozivanje)
     {
-        return pozivanje.JePrijatelj ? null : "Možeš pozvati samo igrače iz svojih grupa.";
+        return pozivanje.Pozvani?.Id == pozivanje.Dogadaj.OrganizatorId
+            ? "Organizator je već na događaju."
+            : null;
+    }
+}
+
+public class PraviloBlokiranogSudionika : PraviloPozivanja
+{
+    public override string? Provjeri(PozivanjeSudionika pozivanje)
+    {
+        return pozivanje.Postojeci?.Status == StatusSudionika.Blokiran
+            ? "Tom igraču zabranio si sudjelovanje. Prvo ga odblokiraj."
+            : null;
     }
 }
 

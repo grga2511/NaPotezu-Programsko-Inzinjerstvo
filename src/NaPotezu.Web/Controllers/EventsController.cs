@@ -29,11 +29,13 @@ public class EventsController : Controller
     public async Task<IActionResult> Index()
     {
         var prijave = await UskladiPrijave();
+        var popis = await _dogadaji.Popis(prijave.Prijave, TrenutniKorisnikId());
         ViewData["Pozivnice"] = await _sudionici.MojePozivnice(TrenutniKorisnikId());
-        return View(await _dogadaji.Popis(prijave.Prijave, TrenutniKorisnikId()));
+        ViewData["Statusi"] = popis.Statusi;
+        return View(popis.Dogadaji);
     }
 
-    public async Task<IActionResult> Details(int id)
+    public async Task<IActionResult> Details(int id, string? pretraga)
     {
         var prijave = await UskladiPrijave();
         var dogadaj = await _dogadaji.Detalji(id, prijave.Prijave, TrenutniKorisnikId());
@@ -48,8 +50,44 @@ public class EventsController : Controller
             TempData["Poruka"] = razlog;
         }
 
-        ViewData["Sudionici"] = await _sudionici.Pregled(id, TrenutniKorisnikId());
+        ViewData["Sudionici"] = await _sudionici.Pregled(id, TrenutniKorisnikId(), pretraga);
         return View(dogadaj);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Pokreni(int id)
+    {
+        TempData["Poruka"] = await _dogadaji.Pokreni(id, TrenutniKorisnikId())
+            ?? "Događaj je pokrenut. Prijave i pozivnice su zatvorene.";
+        return RedirectToAction("Details", new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Zatvori(int id)
+    {
+        TempData["Poruka"] = await _dogadaji.Zatvori(id, TrenutniKorisnikId())
+            ?? "Događaj je zatvoren.";
+        return RedirectToAction("Details", new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Blokiraj(int id, int korisnikId)
+    {
+        TempData["Poruka"] = await _sudionici.Blokiraj(id, TrenutniKorisnikId(), korisnikId)
+            ?? "Igraču je zabranjeno sudjelovanje na ovom događaju.";
+        return RedirectToAction("Details", new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Odblokiraj(int id, int korisnikId)
+    {
+        TempData["Poruka"] = await _sudionici.Odblokiraj(id, TrenutniKorisnikId(), korisnikId)
+            ?? "Igrač je odblokiran.";
+        return RedirectToAction("Details", new { id });
     }
 
     [HttpPost]
@@ -112,7 +150,7 @@ public class EventsController : Controller
             return NotFound();
         }
 
-        if (rezultat.Stanje == StanjeUredivanja.NijeOrganizator)
+        if (rezultat.Stanje is StanjeUredivanja.NijeOrganizator or StanjeUredivanja.Zakljucano)
         {
             TempData["Poruka"] = rezultat.Poruka;
             return RedirectToAction("Details", new { id });
@@ -131,7 +169,7 @@ public class EventsController : Controller
             return NotFound();
         }
 
-        if (rezultat.Stanje == StanjeUredivanja.NijeOrganizator)
+        if (rezultat.Stanje is StanjeUredivanja.NijeOrganizator or StanjeUredivanja.Zakljucano)
         {
             TempData["Poruka"] = rezultat.Poruka;
             return RedirectToAction("Details", new { id = model.Id });

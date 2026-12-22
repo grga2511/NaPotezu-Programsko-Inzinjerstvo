@@ -4,7 +4,9 @@ namespace NaPotezu.Web.Services.UpravljanjeDogadajima;
 
 public interface IUpravljanjeDogadajima
 {
-    Task<List<EventModel>> Popis(IReadOnlyCollection<int> prijave, int korisnikId);
+    Task<PopisDogadajaModel> Popis(IReadOnlyCollection<int> prijave, int korisnikId);
+    Task<string?> Pokreni(int id, int korisnikId);
+    Task<string?> Zatvori(int id, int korisnikId);
     Task<EventModel?> Detalji(int id, IReadOnlyCollection<int> prijave, int korisnikId);
     Task<Dogadaj?> Pronadi(int id);
     Task<bool> Postoji(int id);
