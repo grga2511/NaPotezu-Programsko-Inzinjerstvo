@@ -15,7 +15,7 @@ public class AdministratorskoBrisanjeService
         _cache = cache;
     }
 
-    public async Task<BrisanjeKorisnikaModel?> Pregled(int id)
+    public virtual async Task<BrisanjeKorisnikaModel?> Pregled(int id)
     {
         var korisnik = await _db.Korisnici.FindAsync(id);
         if (korisnik == null) return null;
@@ -27,7 +27,7 @@ public class AdministratorskoBrisanjeService
         };
     }
 
-    public async Task<string?> Obrisi(int id, int administratorId, bool potvrda)
+    public virtual async Task<string?> Obrisi(int id, int administratorId, bool potvrda)
     {
         if (!potvrda) return "Potvrdi trajno brisanje računa i povezanih podataka.";
         if (id == administratorId) return "Ovdje ne možeš obrisati vlastiti administratorski račun.";

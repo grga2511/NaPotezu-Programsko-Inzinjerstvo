@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>opencover,cobertura</Format>
+          <Include>[NaPotezu.Web]NaPotezu.Web.Controllers.PredmetiController*,[NaPotezu.Web]NaPotezu.Web.Controllers.GrupeController*,[NaPotezu.Web]NaPotezu.Web.Controllers.ModeracijaController*,[NaPotezu.Web]NaPotezu.Web.Controllers.AdministracijaController*,[NaPotezu.Web]NaPotezu.Web.Controllers.UlogeController*,[NaPotezu.Web]NaPotezu.Web.Services.Predmeti.*,[NaPotezu.Web]NaPotezu.Web.Services.Grupe.*,[NaPotezu.Web]NaPotezu.Web.Services.Moderacija.*,[NaPotezu.Web]NaPotezu.Web.Services.AdministratorskoBrisanjeService*,[NaPotezu.Web]NaPotezu.Web.Models.BrisanjeKorisnikaModel,[NaPotezu.Web]NaPotezu.Web.Models.Grupa*,[NaPotezu.Web]NaPotezu.Web.Models.GrupePregledModel,[NaPotezu.Web]NaPotezu.Web.Models.ClanGrupe,[NaPotezu.Web]NaPotezu.Web.Models.Pozivnica,[NaPotezu.Web]NaPotezu.Web.Models.PozivanjeModel,[NaPotezu.Web]NaPotezu.Web.Models.Predmet*,[NaPotezu.Web]NaPotezu.Web.Models.NoviPredmetModel,[NaPotezu.Web]NaPotezu.Web.Models.ObradaPredmetaModel,[NaPotezu.Web]NaPotezu.Web.Models.OdabirKorisnika,[NaPotezu.Web]NaPotezu.Web.Models.MjeraModel,[NaPotezu.Web]NaPotezu.Web.Models.ModeratorskaEvidencija,[NaPotezu.Web]NaPotezu.Web.Data.MapiranjePredmeta*,[NaPotezu.Web]NaPotezu.Web.Data.MapiranjeGrupa*,[NaPotezu.Web]NaPotezu.Web.Data.MapiranjeModeracije*,[NaPotezu.Web]AspNetCoreGeneratedDocument.Views_Predmeti_*,[NaPotezu.Web]AspNetCoreGeneratedDocument.Views_Grupe_*,[NaPotezu.Web]AspNetCoreGeneratedDocument.Views_Moderacija_*,[NaPotezu.Web]AspNetCoreGeneratedDocument.Views_Administracija_*</Include>
+          <IncludeTestAssembly>false</IncludeTestAssembly>
+          <SkipAutoProps>false</SkipAutoProps>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

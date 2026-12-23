@@ -9,17 +9,17 @@ public class GrupeService
     private readonly NaPotezuDbContext _db;
     public GrupeService(NaPotezuDbContext db) { _db = db; }
 
-    public Task<bool> JeAdministrator(int grupaId, int korisnikId)
+    public virtual Task<bool> JeAdministrator(int grupaId, int korisnikId)
     {
         return _db.Grupe.AnyAsync(g => g.Id == grupaId && g.AdministratorId == korisnikId);
     }
 
-    public Task<bool> JeClan(int grupaId, int korisnikId)
+    public virtual Task<bool> JeClan(int grupaId, int korisnikId)
     {
         return _db.ClanoviGrupa.AnyAsync(c => c.GrupaId == grupaId && c.KorisnikId == korisnikId);
     }
 
-    public async Task<int> Stvori(GrupaFormModel model, int administratorId)
+    public virtual async Task<int> Stvori(GrupaFormModel model, int administratorId)
     {
         // Grupu i prvog člana spremamo zajedno. Ako nešto ne uspije, ne ostaje pola podataka.
         using var transakcija = await _db.Database.BeginTransactionAsync();
@@ -35,7 +35,7 @@ public class GrupeService
         return grupa.Id;
     }
 
-    public async Task<string?> Spremi(int id, GrupaFormModel model)
+    public virtual async Task<string?> Spremi(int id, GrupaFormModel model)
     {
         var grupa = await _db.Grupe.FindAsync(id);
         if (grupa == null) return "Grupa više ne postoji.";
