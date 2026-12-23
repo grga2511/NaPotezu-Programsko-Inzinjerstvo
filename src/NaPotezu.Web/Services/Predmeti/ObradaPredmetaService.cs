@@ -9,7 +9,7 @@ public class ObradaPredmetaService
     private readonly NaPotezuDbContext _db;
     public ObradaPredmetaService(NaPotezuDbContext db) { _db = db; }
 
-    public async Task<string?> Stvori(NoviPredmetModel model, int autorId)
+    public virtual async Task<string?> Stvori(NoviPredmetModel model, int autorId)
     {
         if (model.Vrsta == VrstaPredmeta.Prijava)
         {
@@ -27,7 +27,7 @@ public class ObradaPredmetaService
         return null;
     }
 
-    public async Task<string?> Spremi(ObradaPredmetaModel model, int administratorId)
+    public virtual async Task<string?> Spremi(ObradaPredmetaModel model, int administratorId)
     {
         if (!await _db.Korisnici.AnyAsync(k => k.Id == administratorId
             && k.Uloga == Uloge.Administrator && !k.Blokiran)) return "Nemaš pravo obrađivati predmete.";

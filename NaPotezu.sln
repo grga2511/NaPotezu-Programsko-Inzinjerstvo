@@ -7,6 +7,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{2DEBF37C-626B-4198-9C5D-E517C0DCAD01}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NaPotezu.DogadajiTestovi", "tests\NaPotezu.DogadajiTestovi\NaPotezu.DogadajiTestovi.csproj", "{D5D2240B-A50C-4F14-9543-9410D2BF6569}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NaPotezu.AdministracijaTestovi", "tests\NaPotezu.AdministracijaTestovi\NaPotezu.AdministracijaTestovi.csproj", "{0184DADC-6096-4638-94DD-0C07B699B16E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -25,5 +26,12 @@ Global
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{D5D2240B-A50C-4F14-9543-9410D2BF6569} = {2DEBF37C-626B-4198-9C5D-E517C0DCAD01}
+		{0184DADC-6096-4638-94DD-0C07B699B16E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0184DADC-6096-4638-94DD-0C07B699B16E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0184DADC-6096-4638-94DD-0C07B699B16E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0184DADC-6096-4638-94DD-0C07B699B16E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{0184DADC-6096-4638-94DD-0C07B699B16E} = {2DEBF37C-626B-4198-9C5D-E517C0DCAD01}
 	EndGlobalSection
 EndGlobal

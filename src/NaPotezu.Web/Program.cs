@@ -12,6 +12,8 @@ builder.Services.AddControllersWithViews();
 NaPotezu.Web.Services.RegistracijaRacuna.Dodaj(builder.Services);
 builder.Services.AddScoped<AdministratorskoBrisanjeService>();
 builder.Services.AddScoped<ModeracijaService>();
+builder.Services.AddScoped<GrupeService>();
+builder.Services.AddScoped<PozivniceService>();
 builder.Services.AddScoped<GrupaFacade>();
 builder.Services.AddScoped<ObradaPredmetaService>();
 
@@ -76,3 +78,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllerRoute("default", "{controller=Events}/{action=Index}/{id?}");
 app.Run();
+
+// Omogućuje integracijskim testovima pristup pokretanju aplikacije.
+public partial class Program { }
