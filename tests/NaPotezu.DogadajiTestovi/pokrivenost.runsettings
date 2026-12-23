@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>opencover,cobertura</Format>
+          <Include>[NaPotezu.Web]NaPotezu.Web.Controllers.EventsController*,[NaPotezu.Web]NaPotezu.Web.Services.UpravljanjeDogadajima.*,[NaPotezu.Web]AspNetCoreGeneratedDocument.Views_Events_*</Include>
+          <IncludeTestAssembly>false</IncludeTestAssembly>
+          <SkipAutoProps>false</SkipAutoProps>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

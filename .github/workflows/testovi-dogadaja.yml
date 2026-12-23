@@ -1,0 +1,73 @@
+name: Testovi događaja
+
+on:
+  push:
+    branches: [main, EventSystemRefactor]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  PROJEKT: tests/NaPotezu.DogadajiTestovi
+  IZVJESTAJ: tests/NaPotezu.DogadajiTestovi/TestResults
+
+jobs:
+  testovi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Obnova paketa i alata za izvještaj
+        run: |
+          dotnet restore "$PROJEKT"
+          dotnet tool install dotnet-reportgenerator-globaltool --version 5.6.3 --tool-path "$RUNNER_TEMP/alati"
+
+      - name: Izgradnja
+        run: dotnet build "$PROJEKT" --no-restore -c Release
+
+      - name: Jedinični i integracijski testovi s pokrivenošću
+        run: >
+          dotnet test "$PROJEKT" --no-build -c Release
+          --settings "$PROJEKT/pokrivenost.runsettings"
+          --collect "XPlat Code Coverage"
+          --results-directory "$IZVJESTAJ/rezultati"
+          --logger "trx;LogFileName=testovi.trx"
+          --logger "html;LogFileName=testovi.html"
+
+      - name: HTML izvještaj pokrivenosti
+        if: always()
+        run: >
+          "$RUNNER_TEMP/alati/reportgenerator"
+          "-reports:$IZVJESTAJ/rezultati/*/coverage.cobertura.xml"
+          "-targetdir:$IZVJESTAJ/pokrivenost"
+          "-reporttypes:Html;JsonSummary;MarkdownSummaryGithub"
+
+      - name: Sažetak u GitHub Actions
+        if: always()
+        run: cat "$IZVJESTAJ/pokrivenost/SummaryGithub.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Provjera praga od 80 %
+        shell: pwsh
+        run: |
+          $json = Get-Content "$env:IZVJESTAJ/pokrivenost/Summary.json" -Raw | ConvertFrom-Json
+          $sazetak = $json.summary
+          $sveKlase = @($json.coverage.assemblies | ForEach-Object { $_.classesinassembly })
+          $klase = [math]::Round(100 * @($sveKlase | Where-Object { $_.coverage -gt 0 }).Count / $sveKlase.Count, 1)
+          $mjere = [ordered]@{ Klase = $klase; Metode = $sazetak.methodcoverage; Linije = $sazetak.linecoverage; Grananja = $sazetak.branchcoverage }
+          $mjere.GetEnumerator() | ForEach-Object { "{0}: {1} %" -f $_.Key, $_.Value }
+          $ispod = @($mjere.GetEnumerator() | Where-Object { $_.Value -lt 80 })
+          if ($ispod.Count -gt 0) { throw "Pokrivenost je ispod 80 %: $($ispod.Key -join ', ')" }
+
+      - name: Spremanje izvještaja
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: izvjestaj-testova-dogadaja
+          path: |
+            ${{ env.IZVJESTAJ }}/rezultati/testovi.html
+            ${{ env.IZVJESTAJ }}/rezultati/testovi.trx
+            ${{ env.IZVJESTAJ }}/pokrivenost
